@@ -68,6 +68,22 @@
   }
 
   const engine = new DkShieldEngine();
+  DkShieldEngine.calculateShield = function (opts = {}) {
+    const baseKelly = opts.kellyFraction ?? 1.0;
+    const dd = Math.max(0, opts.currentDrawdown ?? 0.08);
+    const maxDd = Math.max(0.01, opts.maxDrawdown ?? 0.15);
+    const cvar99 = Math.max(0.005, opts.cvar99 ?? 0.045);
+    const budget = Math.max(0, maxDd - dd);
+    const shield = budget > 0 ? Math.tanh(budget / cvar99) : 0;
+    const shieldedKelly = Math.max(0, Math.min(2.0, baseKelly * shield));
+    const sigmas = budget / cvar99;
+    return {
+      shieldedKellyFraction: shieldedKelly,
+      drawdownBuffer: budget,
+      bufferInSigmas: sigmas,
+      barrierState: budget <= 0.005 ? 'CRITICAL_BARRIER_HALT' : shield < 0.75 ? 'THROTTLED_BUFFER' : 'OPTIMAL_CLEARANCE'
+    };
+  };
   root.DkShieldEngine = DkShieldEngine;
   root.defaultDkShield = engine;
 

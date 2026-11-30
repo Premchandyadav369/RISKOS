@@ -48,6 +48,18 @@
   }
 
   const engine = new HsJammEngine();
+  HsJammEngine.calculateQuotes = function (opts = {}) {
+    const spot = opts.spot ?? 1287.5;
+    const inv = opts.inventory ?? 0;
+    const etaB = opts.jumpIntensityBid ?? 0.85;
+    const etaA = opts.jumpIntensityAsk ?? 0.20;
+    const q = engine.computeQuotes(spot, inv, etaB, etaA);
+    return {
+      ...q,
+      jumpReservationPrice: q.reservationPrice,
+      cascadeRisk: q.isToxicCascade ? 'ELEVATED' : 'EQUILIBRIUM'
+    };
+  };
   root.HsJammEngine = HsJammEngine;
   root.defaultHsJamm = engine;
 

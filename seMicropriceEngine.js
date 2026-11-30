@@ -78,7 +78,26 @@
   }
 
   const engine = new SeMicroPriceEngine();
+  SeMicroPriceEngine.calculateMicroPrice = function (opts = {}) {
+    const mid = opts.mid ?? 1287.5;
+    const spread = opts.spread ?? 0.5;
+    const bids = opts.bids || [5200, 3100, 1800, 950, 420];
+    const asks = opts.asks || [1850, 3900, 2400, 1100, 650];
+    if (typeof opts.omega === 'number') engine.omega = opts.omega;
+    const r = engine.compute(mid - spread * 0.5, mid + spread * 0.5, bids, asks);
+    const upProb = Math.min(0.95, Math.max(0.05, 0.5 + r.nextTickDrift / Math.max(spread, 0.05)));
+    return {
+      ...r,
+      seMicroprice: r.microPrice,
+      driftBps: mid > 0 ? (r.nextTickDrift / mid) * 10000 : 0,
+      nextTickUpProbability: upProb,
+      shannonEntropyBid: r.entropyBid,
+      shannonEntropyAsk: r.entropyAsk,
+      queueTopology: r.predictedDirection >= 0 ? 'BID_PRESSURE' : 'ASK_PRESSURE'
+    };
+  };
   root.SeMicroPriceEngine = SeMicroPriceEngine;
+  root.SeMicropriceEngine = SeMicroPriceEngine;
   root.defaultSeMicroPrice = engine;
 
   if (typeof module !== 'undefined' && module.exports) {
