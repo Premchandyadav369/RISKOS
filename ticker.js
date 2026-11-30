@@ -1794,7 +1794,6 @@
     initSectorIndicatorsDesk();
     renderPennyStockMatrix('ALL');
     renderTable();
-    initOpenStockSuites();
     setupRealtimeQuoteSubscription();
     setupCommandPalette();
 
@@ -1858,6 +1857,7 @@
       PeerComparisonEngine.renderComparisonDock();
     }
   };
+  initOpenStockSuites();
 
     // 0. Wire Universal Penny Stock Radar Desk Controls
     document.querySelectorAll('#pennyMatrixFilter .seg-btn').forEach(btn => {

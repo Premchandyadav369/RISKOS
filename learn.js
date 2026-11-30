@@ -2239,7 +2239,7 @@
       const pricePill = document.getElementById(`coursePricePill_${trackId}`);
       if (pricePill) {
         const curr = labState.currency === 'USD' ? '$' : '₹';
-        const priceVal = labState.currency === 'USD' && typeof SecurityMaster.getUsdToInr === 'function' ? (quote.price / SecurityMaster.getUsdToInr()) : quote.price;
+        const priceVal = Number(labState.currency === 'USD' && typeof SecurityMaster.getUsdToInr === 'function' ? ((quote.price || quote.priceINR || 0) / SecurityMaster.getUsdToInr()) : (quote.price || quote.priceINR || 0)) || 0;
         const chg = quote.changePercent || quote.change_percent || 0;
         pricePill.innerHTML = `
           <span class="course-live-pulse-dot"></span>
@@ -2436,7 +2436,7 @@
 
   if (typeof window !== 'undefined') {
     window.advanceNextCurriculumLab = advanceNextCurriculumLab;
-    window.setExplanationMode = setExplanationMode;
+    // setExplanationMode exported below definition
   }
 
   const setExplanationMode = (mode) => {
@@ -2448,6 +2448,8 @@
     });
     evaluateActiveModule();
   };
+
+  if (typeof window !== 'undefined') window.setExplanationMode = setExplanationMode;
 
   const renderCurriculumTracks = () => {
     const container = document.getElementById('curriculumTracksGrid');
@@ -2468,7 +2470,7 @@
         quote = SecurityMaster.getQuote(cfg.symbol) || SecurityMaster.getQuote(cfg.symbol.replace('.NS', '')) || SecurityMaster.getQuote('RELIANCE');
       }
       const curr = labState.currency === 'USD' ? '$' : '₹';
-      const quotePrice = quote ? (labState.currency === 'USD' && typeof SecurityMaster.getUsdToInr === 'function' ? (quote.price / SecurityMaster.getUsdToInr()) : quote.price) : 0;
+      const quotePrice = quote ? (Number(labState.currency === 'USD' && typeof SecurityMaster.getUsdToInr === 'function' ? ((quote.price || quote.priceINR || 0) / SecurityMaster.getUsdToInr()) : (quote.price || quote.priceINR || 0)) || 0) : 0;
       const chg = quote ? (quote.changePercent || quote.change_percent || 0) : 0;
       const initialResult = cfg.compute ? cfg.compute(cfg.sliderDefault || 10, quote) : '';
 
@@ -3810,7 +3812,7 @@
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:12px;">
           <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:6px; padding:8px 10px;">
             <span style="font-size:0.62rem; color:#94a3b8; text-transform:uppercase; display:block;">OPTIMAL SYSTEMATIC ALPHA</span>
-            <strong style="font-size:0.78rem; color:#22d3ee;">${currentStockLabResults.recommendation.strategy}</strong>
+            <strong style="font-size:0.78rem; color:#22d3ee;">${currentStockLabResults.recommendation?.strategy || currentStockLabResults.rating || 'Systematic Factor Blend'}</strong>
           </div>
           <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:6px; padding:8px 10px;">
             <span style="font-size:0.62rem; color:#94a3b8; text-transform:uppercase; display:block;">REALIZED RISK (VaR 99%)</span>
@@ -3827,7 +3829,7 @@
         </div>
 
         <p style="font-size:0.75rem; color:#cbd5e1; line-height:1.45; margin:0;">
-          <strong style="color:#fff;">Quantitative Rationale:</strong> ${currentStockLabResults.recommendation.rationale}
+          <strong style="color:#fff;">Quantitative Rationale:</strong> ${currentStockLabResults.recommendation?.rationale || 'Multi-factor quantitative evaluation complete across risk and return tests.'}
         </p>
       `;
     }
