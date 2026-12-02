@@ -42,7 +42,7 @@ body.hft-page {
   height: 100vh;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.28;
+  opacity: 0.13;
   overflow: hidden;
   background: var(--hft-bg);
 }
@@ -163,14 +163,13 @@ header.header {
   height: 8px;
   border-radius: 50%;
   background-color: var(--hft-emerald);
-  box-shadow: 0 0 8px var(--hft-emerald);
-  animation: hftPulse 1.8s infinite;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.55);
+  animation: hftPulse 2.8s ease-in-out infinite;
 }
 
 @keyframes hftPulse {
-  0% { transform: scale(0.9); opacity: 0.8; box-shadow: 0 0 4px var(--hft-emerald); }
-  50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 12px var(--hft-emerald); }
-  100% { transform: scale(0.9); opacity: 0.8; box-shadow: 0 0 4px var(--hft-emerald); }
+  0%, 100% { opacity: 0.55; box-shadow: 0 0 4px rgba(16, 185, 129, 0.35); }
+  50% { opacity: 1; box-shadow: 0 0 10px rgba(16, 185, 129, 0.7); }
 }
 
 .hft-speedometer-group {
@@ -241,14 +240,28 @@ header.header {
 /* ── 4-Module Workstation Grid ────────────────────────────────────────────── */
 .hft-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   margin-bottom: 32px;
+  align-items: stretch;
+}
+
+.hft-card--full {
+  grid-column: 1 / -1;
+}
+
+.hft-anchor {
+  position: absolute;
+  top: -88px;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
 @media (max-width: 1200px) {
   .hft-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -264,13 +277,15 @@ header.header {
   gap: 16px;
   backdrop-filter: blur(14px);
   position: relative;
-  overflow: hidden;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .hft-card:hover {
   border-color: var(--hft-border-glow);
-  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(34, 211, 238, 0.1);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.65), 0 0 22px rgba(34, 211, 238, 0.08);
 }
 
 /* Card Header */
@@ -278,6 +293,8 @@ header.header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding-bottom: 12px;
 }
@@ -396,8 +413,8 @@ body.hft-theory-mode .hft-layman-box,
 }
 
 @keyframes fadeInHft {
-  from { opacity: 0; transform: translateY(-3px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Pro Mode Switcher in Jump Bar */
@@ -440,13 +457,20 @@ body.hft-theory-mode .hft-layman-box,
 /* ── Realistic Institutional L3 Order Book DOM Ladder ────────────────────── */
 .hft-l3-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
+  align-items: stretch;
   background: #020617;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
   padding: 12px;
   position: relative;
+}
+
+.hft-l3-container > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 @media (max-width: 900px) {
@@ -494,7 +518,6 @@ body.hft-theory-mode .hft-layman-box,
   background: rgba(16, 185, 129, 0.18);
   pointer-events: none;
   z-index: 0;
-  transition: width 0.15s ease;
 }
 
 .hft-dom-depth-bar-ask {
@@ -505,7 +528,6 @@ body.hft-theory-mode .hft-layman-box,
   background: rgba(239, 68, 68, 0.18);
   pointer-events: none;
   z-index: 0;
-  transition: width 0.15s ease;
 }
 
 .hft-dom-cell {
@@ -541,21 +563,22 @@ body.hft-theory-mode .hft-layman-box,
 }
 
 .hft-iceberg-alert {
-  background: rgba(239, 68, 68, 0.92);
+  background: rgba(239, 68, 68, 0.9);
   color: #fff;
   font-family: var(--hft-font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 4px;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
-  animation: hftFlash 0.8s infinite alternate;
+  border: 1px solid rgba(254, 202, 202, 0.35);
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  animation: icebergEntrance 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: none;
 }
 
-@keyframes hftFlash {
-  from { opacity: 0.6; }
-  to { opacity: 1; }
+@keyframes icebergEntrance {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ── Module 2: Avellaneda-Stoikov Sliders & PnL ────────────────────────────── */
@@ -867,11 +890,11 @@ body.hft-theory-mode .hft-layman-box,
 }
 
 .hft-tape-table tr.tape-row-new {
-  animation: tapeHighlight 0.6s ease-out;
+  animation: tapeHighlight 0.42s ease-out;
 }
 
 @keyframes tapeHighlight {
-  0% { background: rgba(34, 211, 238, 0.3); }
+  0% { background: rgba(34, 211, 238, 0.16); }
   100% { background: transparent; }
 }
 
@@ -1239,16 +1262,205 @@ body.hft-theory-mode .hft-layman-box,
     flex-direction: column;
     align-items: flex-start;
   }
-  .hft-radar-grid {
-    grid-template-columns: 1fr;
+  .hft-radar-grid,
+  .hft-pnl-breakdown,
+  .hft-wasm-depth-layout,
+  .hft-sim-grid,
+  .hft-slicer-form-grid,
+  .hft-wasm-order-form,
+  .hft-latency-grid,
+  .hft-basis-summary-grid,
+  .hft-wasm-telemetry-grid,
+  .hft-hawkes-telemetry-grid,
+  .hft-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .hft-pnl-breakdown {
-    grid-template-columns: 1fr;
+}
+
+/* ── Sticky Header Fit & Overflow Hardening (1440px / 1200px / 390px) ──────── */
+body.hft-page header.header .header-inner {
+  width: min(1400px, 100%);
+  max-width: 100%;
+  padding: 0 12px;
+  gap: clamp(6px, 0.8vw, 12px);
+  box-sizing: border-box;
+}
+
+body.hft-page header.header .header-actions {
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+body.hft-page header.header .nav-pill {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+body.hft-page header.header .nav-link,
+body.hft-page header.header .nav-dropdown-trigger {
+  padding: 4px 8px;
+}
+
+@media (max-width: 1320px) {
+  body.hft-page .market-time {
+    display: none;
   }
-  .hft-wasm-depth-layout {
-    grid-template-columns: 1fr;
+  body.hft-page #btnLaunchShowcaseTour span,
+  body.hft-page #soundLabel {
+    display: none;
   }
-  .hft-sim-grid {
-    grid-template-columns: 1fr;
+  body.hft-page #btnLaunchShowcaseTour,
+  body.hft-page #btnToggleSound,
+  body.hft-page #btnHftQuantCoreTrigger,
+  body.hft-page header.header .nav-btn.primary {
+    padding: 5px 10px !important;
+  }
+  body.hft-page header.header .nav-pill .kbd-pill {
+    display: none;
+  }
+  body.hft-page header.header .nav-link,
+  body.hft-page header.header .nav-dropdown-trigger {
+    padding: 4px 6px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 1080px) {
+  body.hft-page header.header .nav-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  body.hft-page header.header .header-inner {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  body.hft-page #btnLaunchShowcaseTour,
+  body.hft-page #btnToggleSound {
+    display: none !important;
+  }
+  body.hft-page header.header .header-actions {
+    gap: 5px;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  body.hft-page header.header .header-actions button,
+  body.hft-page header.header .header-actions a {
+    min-height: 30px !important;
+    flex-shrink: 0;
+  }
+  body.hft-page #navAuthBtn {
+    padding: 4px 7px !important;
+    font-size: 0.66rem !important;
+  }
+  body.hft-page #navNotificationBell {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+  }
+  body.hft-page #btnHftQuantCoreTrigger {
+    padding: 4px 7px !important;
+    font-size: 0.66rem !important;
+    gap: 4px !important;
+  }
+  body.hft-page header.header .nav-btn.primary {
+    padding: 4px 8px !important;
+    font-size: 0.66rem !important;
+    gap: 4px !important;
+    white-space: nowrap;
+  }
+}
+
+/* ── Bookmap / DOM Pane Flush Height & KaTeX / Form / Table Mobile Hardening ── */
+@media (min-width: 901px) {
+  .hft-l3-container .hft-canvas-wrap {
+    height: 100%;
+    min-height: 356px;
+  }
+}
+
+.hft-math-box,
+.hft-layman-box,
+.hft-form-group,
+.hft-wasm-order-form > *,
+.hft-slicer-form-grid > *,
+.hft-sim-grid > *,
+.hft-hawkes-controls,
+.hft-footprint-toolbar {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hft-formula-render {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hft-formula-render .katex-display {
+  margin: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+.hft-slice-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hft-select,
+.hft-input {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .hft-card {
+    padding: 16px;
+    overflow: hidden;
+  }
+  .hft-card .hft-math-box {
+    overflow: hidden;
+  }
+  .hft-formula-render .katex {
+    font-size: 0.85em;
+  }
+  .hft-layman-box {
+    overflow-wrap: break-word;
+  }
+  .hft-dom-quick-order-bar > *,
+  .hft-wasm-bench-controls,
+  .hft-hawkes-controls {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .hft-hawkes-controls input[type="range"] {
+    width: 100% !important;
+    max-width: 100%;
+  }
+  #btnDomFlatten,
+  #btnRunProprietaryBenchmark {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* ── Respect Reduced Motion Preferences ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hft-pulse-dot {
+    animation: none;
   }
 }

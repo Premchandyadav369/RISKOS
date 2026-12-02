@@ -95,8 +95,8 @@
       const canvasEl = document.getElementById('letterGlitchCanvas');
       if (canvasEl && typeof LetterGlitch !== 'undefined') {
         glitchInstance = new LetterGlitch(canvasEl, {
-          glitchColors: ['#064e3b', '#10b981', '#0e7490', '#22d3ee', '#1e293b'],
-          glitchSpeed: 50,
+          glitchColors: ['#0b2538', '#0f3b4c', '#134e4a', '#164e63', '#1e293b'],
+          glitchSpeed: 150,
           centerVignette: true,
           outerVignette: true,
           smooth: true,

@@ -147,7 +147,7 @@
 
     updateLetters() {
       if (!this.letters || this.letters.length === 0) return;
-      const updateCount = Math.max(1, Math.floor(this.letters.length * 0.04));
+      const updateCount = Math.max(1, Math.floor(this.letters.length * 0.012));
 
       for (let i = 0; i < updateCount; i++) {
         const index = Math.floor(Math.random() * this.letters.length);
@@ -170,7 +170,7 @@
       let needsRedraw = false;
       this.letters.forEach(letter => {
         if (letter.colorProgress < 1) {
-          letter.colorProgress += 0.05;
+          letter.colorProgress += 0.08;
           if (letter.colorProgress > 1) letter.colorProgress = 1;
           letter.rgb = this.mixRgb(letter.fromRgb, letter.targetRgb, letter.colorProgress);
           needsRedraw = true;
@@ -183,15 +183,18 @@
 
     animate() {
       if (!this.isRunning) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        this.animationFrame = requestAnimationFrame(() => this.animate());
+        return;
+      }
       const now = Date.now();
       if (now - this.lastGlitchTime >= this.glitchSpeed) {
         this.updateLetters();
         this.drawLetters();
         this.lastGlitchTime = now;
-      }
-
-      if (this.smooth) {
+      } else if (this.smooth && now - (this._lastSmoothDraw || 0) >= 66) {
         this.handleSmoothTransitions();
+        this._lastSmoothDraw = now;
       }
 
       this.animationFrame = requestAnimationFrame(() => this.animate());
@@ -200,6 +203,11 @@
     init() {
       this.resizeCanvas();
       this.isRunning = true;
+      const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        this.drawLetters();
+        return;
+      }
       this.animate();
 
       let resizeTimeout;

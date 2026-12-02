@@ -36,7 +36,6 @@
   <link rel="stylesheet" href="eventShockLab.css" />
   <link rel="stylesheet" href="webSeerTerminal.css" />
   <link rel="stylesheet" href="institutionalPricingLab.css" />
-  <link rel="stylesheet" href="riskos3DVisuals.css" />
 </head>
 <body class="hft-page" data-theme="dark">
 
@@ -261,9 +260,6 @@
         <button id="btnLaunchShowcaseTour" class="launch-showcase-btn" title="Launch Demo Day Showcase Mode & Guided Replay" style="background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; border-radius:100px; padding:5px 12px; font-size:0.75rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
           <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Showcase</span>
         </button>
-        <button class="nav-search-trigger" id="navSearchTrigger" title="Quick Search (Ctrl+K / Cmd+K)">
-          <i class="fa-solid fa-magnifying-glass"></i> <span class="kbd-pill">⌘K</span>
-        </button>
         <button class="nav-btn" id="btnToggleSound" title="Toggle Synthesized Web Audio Sound Effects" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:var(--hft-text-bright); border-radius:100px; padding:5px 12px; font-size:0.75rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
           <i class="fa-solid fa-volume-high" style="color:var(--hft-cyan);"></i> <span id="soundLabel">Audio: ON</span>
         </button>
@@ -383,9 +379,9 @@
       <!-- ====================================================================
            MODULE 1: REALISTIC L3 ORDER BOOK DOM & MICROSTRUCTURE WATERFALL
            ==================================================================== -->
-      <div id="ws-heatmap"></div>
-      <div id="ws-ladder"></div>
-      <section class="hft-card" id="ws-dom" aria-label="L3 Order Book DOM & Waterfall">
+      <section class="hft-card hft-card--full" id="ws-dom" aria-label="L3 Order Book DOM & Waterfall">
+        <span id="ws-heatmap" class="hft-anchor" aria-hidden="true"></span>
+        <span id="ws-ladder" class="hft-anchor" aria-hidden="true"></span>
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-bars-staggered" style="color:var(--hft-cyan);"></i>
@@ -583,8 +579,8 @@
       <!-- ====================================================================
            MODULE 3: STOIKOV MICRO-PRICE & VPIN TOXICITY RADAR
            ==================================================================== -->
-      <div id="ws-micro"></div>
       <section class="hft-card" id="ws-microprice" aria-label="Micro-Price & VPIN Toxicity Radar">
+        <span id="ws-micro" class="hft-anchor" aria-hidden="true"></span>
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-radar" style="color:var(--hft-purple);"></i>
@@ -650,8 +646,8 @@
       <!-- ====================================================================
            MODULE 4: FIFO QUEUE POSITION SIMULATOR & RAW FIX 4.4 STREAM
            ==================================================================== -->
-      <div id="ws-fix"></div>
       <section class="hft-card" id="ws-queue" aria-label="Queue Position Simulator & FIX Terminal">
+        <span id="ws-fix" class="hft-anchor" aria-hidden="true"></span>
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-terminal" style="color:var(--hft-emerald);"></i>
@@ -739,6 +735,7 @@
            MODULE 5: REAL-TIME TIME & SALES TAPE & CVD ABSORPTION FOOTPRINT
            ==================================================================== -->
       <section class="hft-card" id="wsTapeCvd" aria-label="Time & Sales Tape & CVD Absorption Footprint">
+        <span id="ws-tape" class="hft-anchor" aria-hidden="true"></span>
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-wave-square" style="color:var(--hft-emerald);"></i>
@@ -809,8 +806,8 @@
       <!-- ====================================================================
            MODULE 6: MICROSECOND LATENCY ARBITRAGE & CO-LOCATION SIMULATOR
            ==================================================================== -->
-      <div id="ws-latency"></div>
-      <section class="hft-card" id="wsLatencyArb" aria-label="Microsecond Latency Arbitrage & Co-Location Simulator">
+      <section class="hft-card hft-card--full" id="wsLatencyArb" aria-label="Microsecond Latency Arbitrage & Co-Location Simulator">
+        <span id="ws-latency" class="hft-anchor" aria-hidden="true"></span>
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-microchip" style="color:var(--hft-purple);"></i>
@@ -910,8 +907,8 @@
       <!-- ====================================================================
            MODULE 7: ALGORITHMIC EXECUTION SLICER (TWAP / VWAP / POV)
            ==================================================================== -->
-      <div id="ws-slicer"></div>
-      <section class="hft-card" id="wsAlgoSlicer" aria-label="Algorithmic Execution Slicer & Implementation Shortfall">
+      <section class="hft-card hft-card--full" id="wsAlgoSlicer" aria-label="Algorithmic Execution Slicer & Implementation Shortfall">
+        <span id="ws-slicer" class="hft-anchor" aria-hidden="true"></span>
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-chart-pie" style="color:var(--hft-amber);"></i>
@@ -1007,7 +1004,7 @@
       <!-- ====================================================================
            MODULE 8: C++20 & WEBASSEMBLY (WASM) L3 MATCHING ENGINE CORE
            ==================================================================== -->
-      <section class="hft-card" id="ws-wasm" style="margin-top:20px;" aria-label="C++20 & WebAssembly (WASM) L3 Matching Engine Core">
+      <section class="hft-card hft-card--full" id="ws-wasm" aria-label="C++20 & WebAssembly (WASM) L3 Matching Engine Core">
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-microchip" style="color:var(--hft-cyan);"></i>
@@ -1172,7 +1169,7 @@
       <!-- ====================================================================
            MODULE 9: CROSS-EXCHANGE BASIS & PERPETUAL FUNDING RATE ARBITRAGE RADAR
            ==================================================================== -->
-      <section class="hft-card" id="ws-basis" style="margin-top:20px;" aria-label="Cross-Exchange Basis & Perpetual Funding Arbitrage Radar">
+      <section class="hft-card hft-card--full" id="ws-basis" aria-label="Cross-Exchange Basis & Perpetual Funding Arbitrage Radar">
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-arrow-right-arrow-left" style="color:#10b981;"></i>
@@ -1313,7 +1310,7 @@
       <!-- ====================================================================
            MODULE 10: HAWKES PROCESS SELF-EXCITING POINT PROCESS & LIQUIDATION CASCADE RADAR
            ==================================================================== -->
-      <section class="hft-card" id="ws-hawkes" style="margin-top:20px;" aria-label="Hawkes Process & Flash Crash Cascade Radar">
+      <section class="hft-card hft-card--full" id="ws-hawkes" aria-label="Hawkes Process & Flash Crash Cascade Radar">
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-fire" style="color:#ef4444;"></i>
@@ -1412,7 +1409,7 @@
       <!-- ====================================================================
            MODULE 11: INSTITUTIONAL ORDER FLOW FOOTPRINT CHART
            ==================================================================== -->
-      <section class="hft-card" id="ws-footprint" style="margin-top:20px;" aria-label="Institutional Order Flow Footprint Chart">
+      <section class="hft-card hft-card--full" id="ws-footprint" aria-label="Institutional Order Flow Footprint Chart">
         <div class="hft-card-header">
           <div class="hft-card-title">
             <i class="fa-solid fa-chart-column" style="color:var(--hft-cyan);"></i>
@@ -1472,8 +1469,8 @@
       <!-- ====================================================================
            MODULE 12: PROPRIETARY QUANTITATIVE ALGORITHMS & LATENCY EVOLUTION
            ==================================================================== -->
-      <div id="ws-proprietary"></div>
-      <section class="hft-card" id="ws-proprietary-card" style="margin-top:20px;" aria-label="Proprietary Quantitative Algorithms & Latency Evolution">
+      <section class="hft-card hft-card--full" id="ws-proprietary-card" aria-label="Proprietary Quantitative Algorithms & Latency Evolution">
+        <span id="ws-proprietary" class="hft-anchor" aria-hidden="true"></span>
         <div class="hft-card-header">
           <div style="display:flex; align-items:center; gap:10px;">
             <div class="hft-card-icon" style="background:rgba(217,70,239,0.15); color:#f0abfc; border:1px solid rgba(217,70,239,0.3);">
@@ -1486,11 +1483,11 @@
               </div>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; max-width:100%;">
             <span class="hft-badge" style="background:rgba(217,70,239,0.15); color:#f0abfc; border:1px solid rgba(217,70,239,0.35);">
               <i class="fa-solid fa-microchip"></i> 4 ORIGINAL ALGORITHMS
             </span>
-            <button class="hft-btn hft-btn-cyan" id="btnRunProprietaryBenchmark" style="background:#d946ef; color:#fff; border-color:#d946ef;">
+            <button class="hft-btn hft-btn-cyan" id="btnRunProprietaryBenchmark" style="background:#d946ef; color:#fff; border-color:#d946ef; max-width:100%;">
               <i class="fa-solid fa-stopwatch"></i> Run Latency Benchmark
             </button>
           </div>
@@ -1811,6 +1808,5 @@
   <script src="webSeerTerminal.js"></script>
   <script src="institutionalPricingEngine.js"></script>
   <script src="institutionalPricingLab.js"></script>
-  <script src="riskos3DVisuals.js"></script>
 </body>
 </html>
