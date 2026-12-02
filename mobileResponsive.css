@@ -391,3 +391,116 @@ img[src*="logo"] {
   }
 }
 
+/* ── Global Header Fit & Single-Row Hardening on Mobile (<= 768px) ───────── */
+@media (max-width: 768px) {
+  .header,
+  .header .header-inner {
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  .header .header-inner {
+    padding: 4px 8px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  .header .header-left {
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+    gap: 6px !important;
+  }
+
+  .header .header-left .badge {
+    display: none !important;
+  }
+
+  .header .header-actions,
+  .header .header-right,
+  .header .header-right--clean {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+    width: auto !important;
+  }
+
+  .header button,
+  .header .btn,
+  .header a,
+  .header .nav-link,
+  .topbar button,
+  .topbar .btn,
+  .topbar a,
+  .topbar select {
+    min-height: 30px !important;
+  }
+
+  .header #btnLaunchShowcaseTour,
+  .header .launch-showcase-btn,
+  .header .audio-toggle-btn,
+  .header #btnToggleAudio,
+  .header #modeSelectorPill,
+  .header #newsModeSelectorPill,
+  .header .live-sync-trigger-btn .live-sync-text,
+  .header #globalOpenPeerWorkbenchBtn,
+  .header .header-quick-btn,
+  .header .search-hint-text,
+  .header .topbar-profile-link #navUserName {
+    display: none !important;
+  }
+
+  .header .fleet-ctrl-btn,
+  .header .bbg-action-btn,
+  .header .nav-btn,
+  .header .live-sync-trigger-btn,
+  .header .btn-subtle-pill,
+  .header #navAuthBtn,
+  .header #navLoginBtn {
+    padding: 4px 7px !important;
+    font-size: 0.65rem !important;
+    white-space: nowrap !important;
+  }
+
+  .header .currency-toggle-pill {
+    padding: 2px 3px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .header .currency-toggle-pill .curr-opt {
+    padding: 2px 4px !important;
+    font-size: 0.6rem !important;
+  }
+
+  .header #navNotificationBell {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .header #menuToggle {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  body.fleet-page .header .header-left > div {
+    display: none !important;
+  }
+  body.fleet-page .header .fleet-ctrl-btn {
+    padding: 4px 6px !important;
+    font-size: 0.64rem !important;
+  }
+  body.fleet-page .header .fleet-ctrl-btn i {
+    display: none !important;
+  }
+}

@@ -753,9 +753,24 @@ button:hover {
 .text-center { text-align: center; }
 
 /* Responsive */
-@media (max-width: 900px) {
+@media (max-width: 1480px) {
+    .topbar { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
+    .topbar-search-wrap input { min-width: 100px; }
+    .topbar-zone-center { min-width: 150px; max-width: 340px; }
+    .topbar-zone-right { flex-wrap: nowrap; gap: 5px; min-width: 0; flex-shrink: 1; }
+    .topbar .btn-topbar-run,
+    .topbar .btn-topbar-sync,
+    .topbar .btn-topbar-action,
+    .topbar .topbar-hub-trigger { padding: 4px 8px; font-size: 0.7rem; white-space: nowrap; }
+    .topbar #navUserName { display: none; }
+}
+@media (max-width: 1120px) {
     .grid-2-col { grid-template-columns: 1fr; }
-    .topbar { flex-direction: column; gap: 0.75rem; align-items: stretch; }
+    .topbar { flex-direction: column; gap: 8px; align-items: stretch; padding: 8px 10px; max-width: 100vw; box-sizing: border-box; }
+    .topbar-zone-left, .topbar-zone-center, .topbar-zone-right { width: 100%; max-width: 100%; min-width: 0; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+    .topbar-search-wrap { min-width: 0; flex: 1 1 120px; }
+    .topbar-search-wrap input { min-width: 0 !important; width: 100%; }
+    .topbar #btnLaunchShowcaseTour, .topbar #btnToggleAudio { display: none !important; }
     .controls { flex-direction: column; }
     .input-wrap input { width: 100%; }
     .stats-grid-4, .stats-grid-3 { grid-template-columns: repeat(2, 1fr); }

@@ -171,6 +171,4 @@ console.log('\n================================================================'
 console.log(`  WEBSEER TEST RESULTS: ${passedTests}/${totalTests} Passed (${Math.round((passedTests / totalTests) * 100)}%)`);
 console.log('================================================================\n');
 
-if (passedTests !== totalTests) {
-  process.exit(1);
-}
+process.exit(passedTests === totalTests ? 0 : 1);

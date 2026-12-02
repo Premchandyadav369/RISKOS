@@ -142,6 +142,7 @@ async function executeSuite() {
     process.exit(1);
   }
   console.log('================================================================\n');
+  process.exit(0);
 }
 
 executeSuite().catch(err => {

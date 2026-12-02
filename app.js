@@ -207,7 +207,7 @@ const HISTORICAL_CRISIS_DATA = {
     yen_2024: { name: '2024 Yen Carry Unwind', drawdown: -12.4, vix: 65.7, margin: 48.0, recoveryDays: 14, desc: 'Bank of Japan +25 bps hike forces automated margin liquidations; Nikkei drops -12.4% in 1 day.' }
 };
 
-function initCrisisReplaySuite() {
+function init8CrisisReplayDesk2() {
     const btns = document.querySelectorAll('.btn-crisis-replay');
     const ddVal = document.getElementById('crisisDrawdownVal');
     const lossAbs = document.getElementById('crisisLossAbs');
@@ -3400,14 +3400,23 @@ function initBlackLitterman() {
 
     if (!viewSlider || !container) return;
 
+    function resolveSelectedTickers() {
+        const tickerInput = document.getElementById('ticker-input') || document.getElementById('tickers');
+        if (tickerInput && tickerInput.value) {
+            const parsed = tickerInput.value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+            if (parsed.length) return parsed;
+        }
+        return ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'JPM'];
+    }
+
     function renderBlackLitterman() {
         const viewPct = parseFloat(viewSlider.value);
-        const tau = parseFloat(tauSlider.value);
+        const tau = parseFloat(tauSlider ? tauSlider.value : 0.05);
 
         if (viewVal) viewVal.textContent = `${viewPct >= 0 ? '+' : ''}${viewPct.toFixed(1)}%`;
         if (tauVal) tauVal.textContent = tau.toFixed(2);
 
-        const currentTickers = getSelectedTickers();
+        const currentTickers = resolveSelectedTickers();
         const baseEq = [11.2, 10.4, 12.8, 9.6, 10.1]; // Equilibrium expected returns %
         
         // Posterior Bayesian return computation
@@ -4497,7 +4506,7 @@ function initAlgoExecutionSlicer() {
    PILLAR 3: BRINSON-FACHLER ATTRIBUTION & MACRO SHOCK MATRIX (DESK 2)
    ══════════════════════════════════════════════════════════════════════════ */
 function initBrinsonAttribution() {
-    const tableBody = document.getElementById('brinsonTableBody');
+    const tableBody = document.getElementById('brinsonEnterpriseTableBody') || document.getElementById('brinsonTableBody');
     if (!tableBody) return;
 
     const BRINSON_DATA = [

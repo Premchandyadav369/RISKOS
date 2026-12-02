@@ -958,10 +958,9 @@
       const encodedQuery = encodeURIComponent(`${query} when:${timeRange}`);
       const url = `https://news.google.com/rss/search?q=${encodedQuery}&hl=${hl}&gl=${gl}&ceid=${ceid}`;
 
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), this.options.requestTimeoutMs) : null;
       try {
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(() => controller.abort(), this.options.requestTimeoutMs) : null;
-
         const res = await fetch(url, {
           headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -970,7 +969,6 @@
           signal: controller ? controller.signal : undefined
         });
 
-        if (timeoutId) clearTimeout(timeoutId);
         if (!res.ok) throw new Error(`Google News HTTP ${res.status}`);
 
         const xmlText = await res.text();
@@ -985,6 +983,8 @@
         return processed;
       } catch (e) {
         return [];
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
     }
 
@@ -994,10 +994,9 @@
     async fetchYahooFinanceNews(symbol) {
       const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&quotesCount=1&newsCount=10`;
 
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), this.options.requestTimeoutMs) : null;
       try {
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(() => controller.abort(), this.options.requestTimeoutMs) : null;
-
         const res = await fetch(url, {
           headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
@@ -1005,7 +1004,6 @@
           signal: controller ? controller.signal : undefined
         });
 
-        if (timeoutId) clearTimeout(timeoutId);
         if (!res.ok) throw new Error(`Yahoo Finance News HTTP ${res.status}`);
 
         const data = await res.json();
@@ -1026,6 +1024,8 @@
         return processed;
       } catch (e) {
         return [];
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
     }
 

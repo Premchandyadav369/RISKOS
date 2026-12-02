@@ -1112,7 +1112,7 @@
           state.livePrice = quote.midPrice;
           state.microPrice = (quote.bidPrice * quote.askQty + quote.askPrice * quote.bidQty) / (quote.bidQty + quote.askQty);
           renderL3DOMLadder();
-          updateMicroPriceRadar();
+          updateMicrostructureMetrics();
           updateAvellanedaStoikovQuotes();
         }
       });

@@ -4831,6 +4831,79 @@ button, select, input {
   -webkit-user-select: none !important;
 }
 
+/* ── Unified Cross-Page Header Layout & Breakpoint Hardening ───────────────── */
+.header-right,
+.header-right--clean {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.header .header-inner {
+  width: min(1420px, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: clamp(4px, 0.7vw, 10px);
+}
+
+.header .nav-pill,
+.header .header-actions {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+@media (max-width: 1480px) {
+  .header .market-time,
+  .header .nav-search-trigger span,
+  .header .nav-search-trigger .kbd-pill,
+  .header .launch-showcase-btn span,
+  .header .live-sync-trigger-btn .live-sync-text {
+    display: none;
+  }
+  .header .nav-link,
+  .header .nav-dropdown-trigger {
+    padding: 4px 6px;
+    font-size: 0.7rem;
+  }
+  .header .header-actions,
+  .header .header-right {
+    gap: 5px;
+  }
+  .header .mode-btn {
+    padding: 3px 6px;
+    font-size: 0.62rem;
+  }
+  .header .currency-toggle-pill .curr-opt {
+    padding: 2px 5px;
+    font-size: 0.64rem;
+  }
+  .header .header-quick-btn,
+  .header .live-sync-trigger-btn,
+  .header .launch-showcase-btn,
+  .header .audio-toggle-btn {
+    padding: 4px 7px !important;
+    font-size: 0.68rem !important;
+  }
+}
+
+@media (max-width: 1260px) {
+  .header .header-quick-btn,
+  .header .mode-selector-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .header .nav-pill {
+    display: none;
+  }
+  .header .menu-toggle {
+    display: flex;
+  }
+}
+
 
 
 
