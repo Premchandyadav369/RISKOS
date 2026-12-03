@@ -60,13 +60,9 @@
                     <span>RISKOS <span class="badge-quant">PROP DESK</span></span>
                 </a>
             </div>
-            <div class="topbar-latency-pill" title="Ultra-low latency connection">
-                <span class="live-pulse-dot" style="width:5px; height:5px; background:#10b981; border-radius:50%; display:inline-block;"></span>
-                <span>&lt;1ms</span>
-            </div>
-            <div class="topbar-latency-pill ws-stream-badge status-live" id="wsStreamBadge" style="margin-left:6px; background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.35); color:#10b981;" title="24/7 Binance WebSocket Stream Active">
+            <div class="topbar-latency-pill ws-stream-badge status-live" id="wsStreamBadge" title="24/7 WebSocket Stream Active">
                 <span class="pulse-dot-green"></span>
-                <span>WS LIVE 32ms</span>
+                <span>LIVE</span>
             </div>
         </div>
 
@@ -77,15 +73,15 @@
                 <input type="text" id="ticker-input" value="AAPL,MSFT,GOOGL,AMZN,JPM" placeholder="Enter comma-separated tickers...">
                 <button type="button" id="btnOpenPalette" class="search-kbd-btn" title="Command Palette (Cmd+K)"><kbd>⌘K</kbd></button>
             </div>
-            <button id="analyze-btn" class="btn-topbar-run"><i class="fa-solid fa-play"></i> Run Models</button>
+            <button id="analyze-btn" class="btn-topbar-run"><i class="fa-solid fa-play"></i> Run</button>
             <button class="btn-topbar-sync" id="globalLiveSyncBtn" title="Sync live market quotes across all connected modules">
                 <span class="live-sync-dot"></span>
                 <i class="fa-solid fa-bolt"></i>
-                <span>Sync Live</span>
+                <span>Sync</span>
             </button>
         </div>
 
-        <!-- Zone 3: Provider, Utilities, Workspaces & Account -->
+        <!-- Zone 3: Provider, Hubs, Workspaces & Account -->
         <div class="topbar-zone-right">
             <div class="topbar-pill-provider" title="OpenBB Open Data Platform (ODP) Provider">
                 <i class="fa-solid fa-cubes" style="color:#22d3ee; font-size:0.75rem;"></i>
@@ -98,15 +94,6 @@
                     <option value="nse">NSE India</option>
                 </select>
             </div>
-
-            <button id="btnToggleAudio" class="btn-topbar-icon" title="Toggle Sound Effects">
-                <i class="fa-solid fa-volume-high" id="audioIcon"></i>
-            </button>
-
-            <!-- Showcase Tour Featured Action -->
-            <button id="btnLaunchShowcaseTour" class="launch-showcase-btn btn-topbar-action" title="Launch Demo Day Showcase Mode & Guided Replay" style="background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.35); color:#38bdf8;">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Showcase
-            </button>
 
             <!-- Hub 1: Quant Core Engines Dropdown -->
             <div class="topbar-hub-dropdown" id="hubQuantCore">

@@ -493,7 +493,9 @@ img[src*="logo"] {
 }
 
 @media (max-width: 768px) {
-  body.fleet-page .header .header-left > div {
+  body.fleet-page .header .header-left > div,
+  body.fleet-page .header #globalFleetStatusPill,
+  body.fleet-page .header #btnOpenSwarmCrossing {
     display: none !important;
   }
   body.fleet-page .header .fleet-ctrl-btn {

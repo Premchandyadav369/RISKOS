@@ -19,6 +19,7 @@
   });
 
   const SESSION_STORAGE_KEY = 'riskos_supabase_auth_session';
+  const SDK_SESSION_STORAGE_KEY = 'riskos_supabase_sdk_auth';
   const NOTIFICATIONS_CACHE_KEY = 'riskos_notifications_inbox';
 
   class SupabaseClientWrapper {
@@ -41,12 +42,31 @@
     _initStorage() {
       if (typeof window !== 'undefined' && window.localStorage) {
         try {
-          const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+          const raw = localStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem('riskos_session');
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.access_token) {
               this.session = parsed;
               this.user = parsed.user || null;
+              return;
+            }
+          }
+          const rawProfile = localStorage.getItem('riskos_user_profile') || localStorage.getItem('riskos_auth_user');
+          if (rawProfile) {
+            const prof = JSON.parse(rawProfile);
+            if (prof && prof.email) {
+              const name = prof.fullName || prof.name || prof.email.split('@')[0];
+              this.session = {
+                access_token: 'riskos_local_' + Date.now().toString(36),
+                token_type: 'bearer',
+                is_local_sandbox: true,
+                user: {
+                  id: prof.id || 'usr_local',
+                  email: prof.email,
+                  user_metadata: { full_name: name, role: prof.role || 'Quantitative Analyst' }
+                }
+              };
+              this.user = this.session.user;
             }
           }
         } catch (e) {
@@ -62,8 +82,25 @@
         try {
           if (session) {
             localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+            const u = session.user || {};
+            const meta = u.user_metadata || {};
+            const fullName = meta.full_name || meta.name || (u.email ? u.email.split('@')[0] : 'Trader');
+            const initials = meta.initials || fullName.split(' ').map(s => s[0]).join('').substring(0, 2).toUpperCase() || 'TR';
+            localStorage.setItem('riskos_user_profile', JSON.stringify({
+              id: u.id || 'usr_cloud',
+              fullName,
+              email: u.email || '',
+              role: meta.role || 'Institutional Quant',
+              initials,
+              capital: meta.capital || 10000000,
+              currency: localStorage.getItem('riskos_currency') || 'INR'
+            }));
           } else {
             localStorage.removeItem(SESSION_STORAGE_KEY);
+            localStorage.removeItem('riskos_session');
+            localStorage.removeItem('riskos_user_profile');
+            localStorage.removeItem('riskos_auth_user');
+            localStorage.removeItem(SDK_SESSION_STORAGE_KEY);
           }
         } catch (e) {}
       }
@@ -81,14 +118,17 @@
             auth: {
               persistSession: true,
               autoRefreshToken: true,
-              storageKey: SESSION_STORAGE_KEY
+              storageKey: SDK_SESSION_STORAGE_KEY
             }
           });
           this.rawClient.auth.onAuthStateChange((event, session) => {
-            if (session) {
+            if (session && session.access_token) {
               this._persistSession(session);
-            } else if (event === 'SIGNED_OUT') {
-              this._persistSession(null);
+            } else if (event === 'SIGNED_OUT' && !(this.session && this.session.is_local_sandbox)) {
+              // Never wipe an active local sandbox/demo session on SDK initial check
+              if (this.session && !this.session.is_local_sandbox) {
+                this._persistSession(null);
+              }
             }
           });
         } catch (err) {
@@ -163,32 +203,75 @@
     }
 
     // ── 5. Authentication API (GoTrue) ──────────────────────────────────────
-    async signUp({ email, password, fullName = '', phone = '' }) {
+    async signUp({ email, password, fullName = '', phone = '', options = null }) {
+      const metaData = {
+        ...(options && options.data ? options.data : {}),
+        ...(fullName ? { full_name: fullName } : {}),
+        ...(phone ? { phone } : {})
+      };
+
       if (this.rawClient) {
         const res = await this.rawClient.auth.signUp({
           email,
           password,
-          options: {
-            data: { full_name: fullName, phone }
-          }
+          options: { data: metaData }
         });
         if (res.error) throw res.error;
-        if (res.data.session) this._persistSession(res.data.session);
-        return res.data;
+        if (res.data.session) {
+          this._persistSession(res.data.session);
+        }
+        return { ...res.data, needsEmailConfirmation: !res.data.session };
       }
 
       // REST Auth Fallback
       const payload = {
         email,
         password,
-        data: { full_name: fullName, phone }
+        data: metaData
       };
       const data = await this._request('/auth/v1/signup', {
         method: 'POST',
         body: JSON.stringify(payload)
       });
       if (data.session) this._persistSession(data.session);
-      return data;
+      return { ...data, needsEmailConfirmation: !data.session };
+    }
+
+    signInLocalSandbox({ email = 'trader@riskos.internal', fullName = '', role = 'Institutional Quant', capital = 10000000 } = {}) {
+      const cleanEmail = (email || 'trader@riskos.internal').trim();
+      const derivedName = fullName || cleanEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const initials = derivedName.split(' ').map(s => s[0]).join('').substring(0, 2).toUpperCase() || 'TR';
+      const session = {
+        access_token: 'riskos_sandbox_' + Math.random().toString(36).slice(2) + Date.now().toString(36),
+        token_type: 'bearer',
+        is_local_sandbox: true,
+        expires_at: Date.now() + 30 * 24 * 3600 * 1000,
+        user: {
+          id: 'usr_sandbox_' + Date.now().toString(36),
+          email: cleanEmail,
+          user_metadata: {
+            full_name: derivedName,
+            role,
+            initials,
+            capital
+          }
+        }
+      };
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          localStorage.setItem('riskos_session', JSON.stringify(session));
+          localStorage.setItem('riskos_auth_user', JSON.stringify({
+            id: session.user.id,
+            name: derivedName,
+            email: cleanEmail,
+            role,
+            capital,
+            initials
+          }));
+        } catch (e) {}
+      }
+      this._persistSession(session);
+      return { session, user: session.user };
     }
 
     async signIn({ email, password }) {

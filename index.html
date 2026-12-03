@@ -199,30 +199,12 @@
 
         <!-- Right: Actions, Mode Switcher, Currency & Quick Utilities -->
         <div class="header-actions">
-          <button id="btnLaunchShowcaseTour" class="launch-showcase-btn" title="Launch Demo Day Showcase Mode & Guided Replay" style="background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; padding:5px 10px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Showcase</span>
-          </button>
-          <button id="btnToggleAudio" class="audio-toggle-btn" title="Soundscapes: ON (Click to Mute)" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#cbd5e1; padding:5px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;">
-            <i class="fa-solid fa-volume-high"></i>
-          </button>
           <button class="live-sync-trigger-btn" id="globalLiveSyncBtn" title="Sync live market quotes across all connected modules">
             <span class="live-sync-dot"></span>
             <i class="fa-solid fa-bolt" style="color:var(--accent-cyan);"></i>
             <span class="live-sync-text">Sync Live</span>
           </button>
-          <button class="header-quick-btn" id="navOpenPortfolio" title="Open Real Transaction-Based Portfolio Manager">
-            <i class="fa-solid fa-briefcase"></i> <span id="navPortCount">₹0</span>
-          </button>
-          <button class="header-quick-btn" id="navOpenWatchlist" title="View Watchlist">
-            <i class="fa-solid fa-star"></i> <span id="navWatchCount">6</span>
-          </button>
 
-          <!-- Universal Mode Selector (BEGINNER | INVESTOR | QUANT) -->
-          <div class="mode-selector-pill" id="modeSelectorPill" title="Switch explanation depth: Beginner / Investor / Quant">
-            <button class="mode-btn active" data-mode="beginner">Beginner</button>
-            <button class="mode-btn" data-mode="investor">Investor</button>
-            <button class="mode-btn" data-mode="quant">Quant</button>
-          </div>
 
           <!-- Currency Toggle -->
           <span class="currency-toggle-pill" id="currencyToggleBtn" title="Toggle Currency: INR (₹) / USD ($)">
@@ -230,8 +212,8 @@
             <span class="curr-opt" data-curr="USD">$ USD</span>
           </span>
 
-          <a href="login.html" class="topbar-profile-link" id="navLoginBtn" title="Institutional Sign In / Profile" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:9999px; padding:3px 10px 3px 4px; color:#fff; font-size:0.75rem; font-weight:600;">
-            <div style="width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg,#22d3ee,#3b82f6); color:#000; font-weight:800; font-size:0.6rem; display:flex; align-items:center; justify-content:center;" id="navUserAvatar">TR</div>
+          <a href="login.html" class="topbar-profile-link" id="navLoginBtn" title="Sign In / Account">
+            <div class="nav-user-avatar" id="navUserAvatar">TR</div>
             <span id="navUserName">Sign In</span>
           </a>
 

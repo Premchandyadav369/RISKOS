@@ -45,10 +45,12 @@ a {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.55rem 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background-color: rgba(9, 10, 15, 0.94);
-    backdrop-filter: blur(16px);
+    padding: 0.44rem 1.25rem;
+    min-height: 52px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(15, 23, 42, 0.46);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -140,7 +142,7 @@ a {
     width: 100%;
     min-width: 200px;
     padding: 6px 42px 6px 30px;
-    background: #0d0f15;
+    background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 6px;
     color: #fff;
@@ -211,9 +213,10 @@ a {
 .topbar-zone-right {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 6px;
+    flex-wrap: nowrap;
     justify-content: flex-end;
+    flex-shrink: 0;
 }
 
 .topbar-pill-provider {
@@ -369,9 +372,19 @@ a {
     transition: all 0.2s;
 }
 
+.topbar-profile-link {
+    white-space: nowrap;
+}
+
 .topbar-profile-link:hover {
     border-color: #22d3ee;
-    background: rgba(34, 211, 238, 0.08);
+    background: rgba(34, 211, 238, 0.12);
+}
+
+.topbar-profile-link.authenticated {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
 }
 
 .profile-avatar-circle {

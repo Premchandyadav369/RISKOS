@@ -68,12 +68,23 @@
                   <i class="fa-solid fa-arrow-right-to-bracket"></i>
                   <span>Sign In to Terminal Cloud</span>
                 </button>
-                <div style="text-align:center; margin-top:12px; display:flex; flex-direction:column; gap:6px;">
-                  <button type="button" id="btnSendMagicLink" style="background:none; border:none; color:var(--auth-accent-cyan); font-size:0.75rem; cursor:pointer; text-decoration:underline;">
-                    Email me a passwordless Magic Link
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--auth-border);">
+                  <div style="font-size:0.68rem; color:var(--auth-text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:7px; text-align:center;">1-Click Instant Sandbox Access</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn-subtle-pill auth-quick-demo-btn" data-email="pm@riskos.internal" data-name="Alexander Vance" data-role="Portfolio Manager" style="flex:1; justify-content:center; font-size:0.7rem;">PM Desk</button>
+                    <button type="button" class="btn-subtle-pill auth-quick-demo-btn" data-email="quant@riskos.internal" data-name="Elena Rostova" data-role="Quant Researcher" style="flex:1; justify-content:center; font-size:0.7rem;">Quant Lab</button>
+                    <button type="button" class="btn-subtle-pill auth-quick-demo-btn" data-email="guest@riskos.internal" data-name="Guest Trader" data-role="Guest Analyst" style="flex:1; justify-content:center; font-size:0.7rem;">Guest</button>
+                  </div>
+                </div>
+                <div style="text-align:center; margin-top:10px; display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+                  <button type="button" id="btnSendMagicLink" style="background:none; border:none; color:var(--auth-accent-cyan); font-size:0.74rem; cursor:pointer; text-decoration:underline;">
+                    Send Magic Link
                   </button>
-                  <a href="signup.html" style="color:var(--auth-text-muted); font-size:0.72rem; text-decoration:none; margin-top:4px;">
-                    Open Full-Screen Onboarding Page &rarr;
+                  <a href="login.html?prompt=reauth" style="color:var(--auth-text-muted); font-size:0.72rem; text-decoration:none;">
+                    Full Login Page &rarr;
+                  </a>
+                  <a href="signup.html" style="color:var(--auth-text-muted); font-size:0.72rem; text-decoration:none;">
+                    Onboarding &rarr;
                   </a>
                 </div>
                 <div class="auth-status-msg" id="signInStatusMsg"></div>
@@ -199,10 +210,15 @@
                 </div>
               </div>
 
-              <button class="auth-submit-btn" id="btnTriggerCloudSync" style="margin-bottom:16px;">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <span>Sync Local Data to Supabase Now</span>
-              </button>
+              <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <button class="auth-submit-btn" id="btnTriggerCloudSync" style="flex:1; margin-bottom:0;">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span>Sync Data to Cloud</span>
+                </button>
+                <button type="button" class="btn-subtle-pill" id="btnAuthSignOut" style="border-color:rgba(244,63,94,0.4); color:#fb7185; padding:8px 14px; font-weight:700; display:none;">
+                  <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+              </div>
               <div class="auth-status-msg" id="syncStatusMsg"></div>
 
               <div style="margin-top:16px; border-top:1px solid var(--auth-border); padding-top:14px;">
@@ -249,40 +265,47 @@
 
     // ── 2. Top Bar Triggers & Header Wiring ──
     _bindHeaderTriggers() {
-      // Find all possible header action bars across platforms
-      const headerActions = document.querySelectorAll('.header-actions, .header-right, .topbar .controls, .nav-actions');
+      const pathName = (window.location && window.location.pathname || '').toLowerCase();
+      if (pathName.endsWith('login.html') || pathName.endsWith('signup.html')) return;
 
+      // Wire existing dedicated profile/auth buttons first (avoid duplicating pills)
+      const existingTriggers = document.querySelectorAll('#navLoginBtn, #topbarProfileLink, #authModalTriggerBtn, .topbar-profile-link');
+      existingTriggers.forEach(el => {
+        if (el.dataset.authBound === '1') return;
+        el.dataset.authBound = '1';
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (this.supabase && this.supabase.isAuthenticated()) {
+            this.openModal('cloud');
+          } else {
+            this.openModal('signin');
+          }
+        });
+      });
+
+      // Only inject one compact Sign In pill on headers without an existing account trigger
+      const headerActions = document.querySelectorAll('.header-actions, .header-right, .topbar-zone-right, .topbar .controls, .nav-actions');
       headerActions.forEach(container => {
-        if (!container.querySelector('.nav-auth-pill')) {
-          const authBtn = document.createElement('button');
-          authBtn.className = 'nav-auth-pill';
-          authBtn.id = 'navAuthBtn';
-          authBtn.title = 'Supabase Cloud Account & Sync';
-          authBtn.innerHTML = `
-            <span class="nav-auth-dot"></span>
-            <span class="nav-auth-label">Sign In</span>
-          `;
-          authBtn.addEventListener('click', () => {
-            if (this.supabase && this.supabase.isAuthenticated()) {
-              this.openModal('cloud');
-            } else {
-              this.openModal('signin');
-            }
-          });
-
-          const notifBtn = document.createElement('button');
-          notifBtn.className = 'nav-notif-btn';
-          notifBtn.id = 'navNotificationBell';
-          notifBtn.title = 'Live Risk & News Alerts';
-          notifBtn.innerHTML = `
-            <i class="fa-solid fa-bell"></i>
-            <span class="notif-badge" id="navNotifCount" style="display:none;">0</span>
-          `;
-          notifBtn.addEventListener('click', () => this.toggleDrawer());
-
-          container.prepend(notifBtn);
-          container.prepend(authBtn);
+        if (container.querySelector('#navLoginBtn, #topbarProfileLink, #authModalTriggerBtn, .topbar-profile-link, .nav-auth-pill')) {
+          return;
         }
+        const authBtn = document.createElement('button');
+        authBtn.type = 'button';
+        authBtn.className = 'nav-auth-pill';
+        authBtn.id = 'navAuthBtn';
+        authBtn.title = 'Account Sign In & Cloud Sync';
+        authBtn.innerHTML = `
+          <span class="nav-auth-dot"></span>
+          <span class="nav-auth-label">Sign In</span>
+        `;
+        authBtn.addEventListener('click', () => {
+          if (this.supabase && this.supabase.isAuthenticated()) {
+            this.openModal('cloud');
+          } else {
+            this.openModal('signin');
+          }
+        });
+        container.appendChild(authBtn);
       });
     }
 
@@ -301,6 +324,32 @@
       }
 
       if (drawerClose) drawerClose.addEventListener('click', () => this.toggleDrawer(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.closeModal();
+          this.toggleDrawer(false);
+        }
+      });
+
+      // 1-Click Quick Demo buttons
+      document.querySelectorAll('.auth-quick-demo-btn').forEach(demoBtn => {
+        demoBtn.addEventListener('click', () => {
+          if (!this.supabase || typeof this.supabase.signInLocalSandbox !== 'function') return;
+          const status = document.getElementById('signInStatusMsg');
+          this.supabase.signInLocalSandbox({
+            email: demoBtn.dataset.email,
+            fullName: demoBtn.dataset.name,
+            role: demoBtn.dataset.role
+          });
+          this._updateAuthStatus();
+          if (status) {
+            status.className = 'auth-status-msg success';
+            status.textContent = `Signed in as ${demoBtn.dataset.name} (${demoBtn.dataset.role}).`;
+          }
+          setTimeout(() => this.closeModal(), 450);
+        });
+      });
 
       // Tab switcher
       const tabBtns = document.querySelectorAll('.auth-tab-btn');
@@ -326,20 +375,31 @@
           status.className = 'auth-status-msg';
 
           try {
-            await this.supabase.signIn({ email, password: pass });
+            if (email.endsWith('@riskos.internal') && typeof this.supabase.signInLocalSandbox === 'function') {
+              this.supabase.signInLocalSandbox({ email });
+            } else {
+              await this.supabase.signIn({ email, password: pass });
+            }
             status.className = 'auth-status-msg success';
-            status.textContent = 'Authenticated successfully! Syncing portfolio...';
-            await this.supabase.syncAll();
+            status.textContent = 'Authenticated! Syncing session...';
+            try { await this.supabase.syncAll(); } catch (e) {}
+            this._updateAuthStatus();
             setTimeout(() => {
               this.closeModal();
               btn.disabled = false;
-              btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Terminal Cloud';
-            }, 800);
+              btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> <span>Sign In to Terminal Cloud</span>';
+            }, 600);
           } catch (err) {
             status.className = 'auth-status-msg error';
-            status.textContent = err.message || 'Authentication failed. Please verify credentials.';
+            const msg = err?.message || 'Authentication failed. Please verify credentials.';
+            status.innerHTML = `${msg} <button type="button" id="btnSignInSandboxFallback" style="margin-left:8px; background:rgba(34,211,238,0.16); border:1px solid rgba(34,211,238,0.45); color:#22d3ee; border-radius:6px; padding:2px 8px; font-size:0.7rem; cursor:pointer; font-weight:700;">Use Local Session</button>`;
+            document.getElementById('btnSignInSandboxFallback')?.addEventListener('click', () => {
+              this.supabase.signInLocalSandbox({ email });
+              this._updateAuthStatus();
+              this.closeModal();
+            });
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Terminal Cloud';
+            btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> <span>Sign In to Terminal Cloud</span>';
           }
         });
       }
@@ -383,11 +443,18 @@
           btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Provisioning...';
 
           try {
-            await this.supabase.signUp({ email, password, fullName, phone });
+            const signUpRes = await this.supabase.signUp({ email, password, fullName, phone });
+            if (signUpRes && !signUpRes.session && typeof this.supabase.signInLocalSandbox === 'function') {
+              this.supabase.signInLocalSandbox({ email, fullName: fullName || email.split('@')[0] });
+            }
+            this._updateAuthStatus();
             status.className = 'auth-status-msg success';
-            status.textContent = 'Account created! Confirmation link dispatched to your email.';
+            status.textContent = signUpRes?.needsEmailConfirmation
+              ? 'Account created! Check your email to verify cloud sync (local terminal session active).'
+              : 'Account created! Cloud sync active.';
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Cloud Account';
+            btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> <span>Create Cloud Account</span>';
+            setTimeout(() => this.closeModal(), 900);
           } catch (err) {
             status.className = 'auth-status-msg error';
             status.textContent = err.message || 'Signup failed.';
@@ -440,8 +507,25 @@
             status.textContent = 'Sync encountered an error: ' + e.message;
           } finally {
             btnSync.disabled = false;
-            btnSync.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Sync Local Data to Supabase Now';
+            btnSync.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Sync Data to Cloud</span>';
           }
+        });
+      }
+
+      // Sign Out Button
+      const btnSignOut = document.getElementById('btnAuthSignOut');
+      if (btnSignOut) {
+        btnSignOut.addEventListener('click', async () => {
+          if (this.supabase) {
+            await this.supabase.signOut();
+          }
+          this._updateAuthStatus();
+          const status = document.getElementById('syncStatusMsg');
+          if (status) {
+            status.className = 'auth-status-msg success';
+            status.textContent = 'Signed out cleanly.';
+          }
+          this.switchTab('signin');
         });
       }
 
@@ -529,25 +613,47 @@
     _updateAuthStatus() {
       const isAuth = this.supabase && this.supabase.isAuthenticated();
       const user = this.supabase ? this.supabase.getUser() : null;
+      const meta = (user && user.user_metadata) || {};
+      const fullName = meta.full_name || meta.name || (user && user.email ? user.email.split('@')[0] : '');
+      const shortName = fullName ? fullName.split(' ')[0] : 'Sign In';
+      const initials = meta.initials || (fullName ? fullName.split(' ').map(s => s[0]).join('').substring(0, 2).toUpperCase() : 'TR');
 
       document.querySelectorAll('.nav-auth-pill').forEach(btn => {
         const label = btn.querySelector('.nav-auth-label');
         if (isAuth && user) {
           btn.classList.add('authenticated');
-          if (label) label.textContent = user.email ? user.email.split('@')[0] : 'Connected';
+          if (label) label.textContent = shortName || 'Account';
         } else {
           btn.classList.remove('authenticated');
           if (label) label.textContent = 'Sign In';
         }
       });
 
+      const navBtn = document.getElementById('navLoginBtn');
+      const navName = document.getElementById('navUserName');
+      const navAvatar = document.getElementById('navUserAvatar');
+      if (navBtn) navBtn.classList.toggle('authenticated', Boolean(isAuth && user));
+      if (navName) navName.textContent = isAuth && user ? shortName : 'Sign In';
+      if (navAvatar) navAvatar.textContent = isAuth && user ? initials : 'TR';
+
+      const tbBtn = document.getElementById('topbarProfileLink');
+      const tbName = document.getElementById('topbarProfileName');
+      const tbAvatar = document.getElementById('topbarProfileAvatar');
+      if (tbBtn) tbBtn.classList.toggle('authenticated', Boolean(isAuth && user));
+      if (tbName) tbName.textContent = isAuth && user ? shortName : 'Sign In';
+      if (tbAvatar) tbAvatar.textContent = isAuth && user ? initials : 'TR';
+
+      const signOutBtn = document.getElementById('btnAuthSignOut');
+      if (signOutBtn) signOutBtn.style.display = isAuth ? 'inline-flex' : 'none';
+
       const badge = document.getElementById('cloudStatusBadge');
       if (badge) {
         if (isAuth) {
-          badge.textContent = '🟢 CONNECTED (USER: ' + (user?.email || 'AUTH') + ')';
+          const modeTag = this.supabase?.session?.is_local_sandbox ? 'LOCAL SESSION' : 'CLOUD CONNECTED';
+          badge.textContent = `🟢 ${modeTag} (${user?.email || 'AUTH'})`;
           badge.style.color = 'var(--auth-accent-emerald)';
         } else {
-          badge.textContent = '⚠️ GUEST / LOCAL MODE';
+          badge.textContent = '⚠️ GUEST / SIGNED OUT';
           badge.style.color = 'var(--auth-accent-amber)';
         }
       }

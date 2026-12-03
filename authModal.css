@@ -21,10 +21,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(34, 211, 238, 0.08);
-  border: 1px solid rgba(34, 211, 238, 0.25);
-  color: var(--auth-accent-cyan);
-  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  padding: 4px 11px;
   border-radius: 100px;
   font-size: 0.72rem;
   font-weight: 600;
@@ -34,9 +34,9 @@
 }
 
 .nav-auth-pill:hover {
-  background: rgba(34, 211, 238, 0.16);
-  border-color: var(--auth-accent-cyan);
-  color: #fff;
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: #ffffff;
 }
 
 .nav-auth-pill.authenticated {
