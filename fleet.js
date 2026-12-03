@@ -3068,9 +3068,14 @@
       }
     } catch (e) {}
 
-    // 2. Try FastAPI backend at port 8000
+    // 2. Try configured backend (Render / Vercel proxy / local FastAPI)
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/market/quotes?symbols=${encodeURIComponent(symStr)}`);
+      const apiBase = (typeof SecurityMaster !== 'undefined' && typeof SecurityMaster.getApiBase === 'function')
+        ? SecurityMaster.getApiBase()
+        : ((typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http') && !['5500', '3000', '5173', '8080', '8000'].includes(window.location.port))
+          ? `${window.location.origin}/api`
+          : 'http://127.0.0.1:8000/api');
+      const res = await fetch(`${apiBase}/market/quotes?symbols=${encodeURIComponent(symStr)}`);
       if (res.ok) {
         const data = await res.json();
         if (data && data.quotes) return data.quotes;

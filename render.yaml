@@ -2,10 +2,43 @@ services:
   - type: web
     name: riskos-backend
     runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: python run.py
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: python backend/run.py
+    healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: PYTHONPATH
-        value: .
+        value: backend
+      - key: RISKOS_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: CORS_ALLOW_ORIGINS
+        value: "*"
+      - key: ALPHA_VANTAGE_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+
+# Optional 2nd 24/7 WebSocket/Telegram Daemon (requires paid Starter plan on Render
+# so two 24/7 services do not exceed the 750 free workspace hours/month limit):
+#  - type: web
+#    name: riskos-daemon
+#    runtime: node
+#    plan: starter
+#    buildCommand: npm install --omit=dev
+#    startCommand: node server/riskosDaemon.js
+#    healthCheckPath: /health
+#    envVars:
+#      - key: NODE_ENV
+#        value: production
+#      - key: HOST
+#        value: 0.0.0.0

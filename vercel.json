@@ -2,12 +2,12 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/api/risk/:path*",
-      "destination": "https://riskos-backend.onrender.com/api/risk/:path*"
+      "source": "/health",
+      "destination": "https://riskos-backend.onrender.com/health"
     },
     {
-      "source": "/api/signals/:path*",
-      "destination": "https://riskos-backend.onrender.com/api/signals/:path*"
+      "source": "/api/:path*",
+      "destination": "https://riskos-backend.onrender.com/api/:path*"
     },
     {
       "source": "/app",

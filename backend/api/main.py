@@ -100,6 +100,17 @@ def on_startup():
     init_db()
 
 
+@app.get("/health")
+@app.get("/api/health")
+def health_check():
+    """Lightweight Render & uptime-monitor health probe."""
+    return {
+        "status": "ok",
+        "service": "riskos-backend",
+        "timestamp": datetime.utcnow().isoformat() + "Z",
+    }
+
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     return JSONResponse(
@@ -1618,3 +1629,48 @@ def api_quant_prem_alpha(
         }
     except Exception as e:
         return {"success": False, "error": str(e)}
+
+
+
+_ALLOWED_STATIC_EXTS = {
+    ".html", ".css", ".js", ".json", ".wasm",
+    ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico",
+    ".woff", ".woff2", ".ttf", ".csv",
+}
+_BLOCKED_TOP_DIRS = {
+    "api", "backend", "server", "scripts", "tests",
+    "rust", "cpp", "deploy", "node_modules", "venv",
+}
+
+
+@app.get("/{asset_path:path}", include_in_schema=False)
+def serve_root_static(asset_path: str):
+    """Serve safe static frontend files when visiting Render directly."""
+    clean = (asset_path or "").strip("/")
+    if not clean:
+        index_file = frontend_dir / "index.html"
+        return FileResponse(str(index_file)) if index_file.exists() else {"status": "RISKOS API Online"}
+
+    # Clean URL support (e.g., /hft -> hft.html)
+    rel = Path(clean)
+    if any(p.startswith(".") or p == ".." for p in rel.parts):
+        raise HTTPException(status_code=404, detail="Not found")
+    if rel.parts[0].lower() in _BLOCKED_TOP_DIRS:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    frontend_root = frontend_dir.resolve()
+    candidate = (frontend_root / rel).resolve()
+    if not candidate.is_file() and "." not in rel.name:
+        html_candidate = (frontend_root / f"{clean}.html").resolve()
+        if html_candidate.is_file():
+            candidate = html_candidate
+
+    try:
+        candidate.relative_to(frontend_root)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    if not candidate.is_file() or candidate.suffix.lower() not in _ALLOWED_STATIC_EXTS:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    return FileResponse(str(candidate))

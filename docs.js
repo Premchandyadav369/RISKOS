@@ -1799,9 +1799,14 @@
         }
       });
       const qs = queryParts.length ? `?${queryParts.join('&')}` : '';
+      const apiBase = (typeof SecurityMaster !== 'undefined' && typeof SecurityMaster.getApiBase === 'function')
+        ? SecurityMaster.getApiBase().replace(/\/api$/, '')
+        : ((typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http') && !['5500', '3000', '5173', '8080', '8000'].includes(window.location.port))
+          ? window.location.origin
+          : 'http://127.0.0.1:8000');
       return {
         pathOnly: `${baseEp}${qs}`,
-        fullHttpUrl: `http://127.0.0.1:8000${baseEp}${qs}`
+        fullHttpUrl: `${apiBase}${baseEp}${qs}`
       };
     };
 

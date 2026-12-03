@@ -10,15 +10,22 @@ from .models import (
     OrderModel, WatchlistModel, NewsEventModel, MarketSnapshotModel, TransactionModel
 )
 
-# Database path
+# Database configuration: use Postgres DATABASE_URL in production when set, else SQLite
 DB_DIR = Path(__file__).resolve().parent
-DB_FILE = DB_DIR / "riskos.db"
-SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_FILE}"
+DB_FILE = Path(os.getenv("DB_PATH", str(DB_DIR / "riskos.db")))
+_env_db_url = (os.getenv("DATABASE_URL") or "").strip()
+if _env_db_url.startswith("postgres://"):
+    _env_db_url = "postgresql://" + _env_db_url[len("postgres://"):]
 
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
+if _env_db_url:
+    SQLALCHEMY_DATABASE_URL = _env_db_url
+    engine = create_engine(SQLALCHEMY_DATABASE_URL, pool_pre_ping=True)
+else:
+    SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_FILE}"
+    engine = create_engine(
+        SQLALCHEMY_DATABASE_URL,
+        connect_args={"check_same_thread": False}
+    )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
