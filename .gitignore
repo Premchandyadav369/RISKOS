@@ -22,3 +22,5 @@ rust/target/
 backend/cpp/*.dll
 backend/cpp/*.so
 backend/cpp/*.dylib
+backend/cpp/*.lib
+backend/cpp/*.pdb
