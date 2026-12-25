@@ -55,8 +55,8 @@
     }
 
     /**
-     * High-speed vectorized in-browser SQL analytical engine (DuckDB-Wasm style).
-     * Runs zero-allocation streaming aggregations and filters over BigInt64/Float64 vectors.
+     * High-speed vectorized SQL analytical engine backed by Rust WASM (`riskos_columnar_tick_aggregate`)
+     * with automatic JS TypedArray fallback over BigInt64Array/Float64Array tick vectors.
      */
     querySql(sql) {
       const t0 = (typeof performance !== 'undefined') ? performance.now() : Date.now();
@@ -70,17 +70,25 @@
       // Extract where condition
       const whereMatch = cleanSql.match(/WHERE\s+(.+?)(?:GROUP|ORDER|LIMIT|$)/i);
       let filterFn = () => true;
+      let filterKind = 0;
+      let filterThresh = 0.0;
       if (whereMatch) {
         const cond = whereMatch[1].trim();
         if (cond.includes('spread >')) {
           const val = parseFloat(cond.split('>')[1]);
+          filterKind = 1;
+          filterThresh = isNaN(val) ? 0.0 : val;
           filterFn = (i) => (this.askPrices[i] - this.bidPrices[i]) > val;
         } else if (cond.includes('vol >')) {
           const val = parseInt(cond.split('>')[1], 10);
+          filterKind = 2;
+          filterThresh = isNaN(val) ? 0.0 : val;
           filterFn = (i) => this.volumes[i] > val;
         } else if (cond.includes("side = 'BUY'") || cond.includes('side = 1')) {
+          filterKind = 3;
           filterFn = (i) => this.sides[i] === 1;
         } else if (cond.includes("side = 'SELL'") || cond.includes('side = 2')) {
+          filterKind = 4;
           filterFn = (i) => this.sides[i] === 2;
         }
       }
@@ -88,6 +96,34 @@
       // Check if aggregation query: COUNT, AVG, MAX, MIN, SUM
       const isAgg = /COUNT|AVG|MAX|MIN|SUM/i.test(cleanSql);
       if (isAgg) {
+        const wasmEngine = (typeof window !== 'undefined' && window.WasmQuantEngine)
+          ? window.WasmQuantEngine
+          : (typeof root !== 'undefined' && root.WasmQuantEngine ? root.WasmQuantEngine : null);
+        if (n > 0 && wasmEngine && typeof wasmEngine.columnarTickAggregate === 'function' && wasmEngine.isRustWasmReady()) {
+          const agg = wasmEngine.columnarTickAggregate(
+            this.bidPrices, this.askPrices, this.lastPrices, this.volumes, this.sides,
+            n, filterKind, filterThresh
+          );
+          if (agg) {
+            const elapsedMicroseconds = Math.max(1, Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) * 1000));
+            return {
+              columns: ['metric', 'value'],
+              rows: [
+                ['total_ticks_matched', agg.matched],
+                ['avg_bid_ask_spread', agg.avgSpread],
+                ['sum_volume', agg.sumVolume],
+                ['max_tick_volume', agg.maxVolume],
+                ['min_price', agg.minLast],
+                ['max_price', agg.maxLast]
+              ],
+              rowCount: 6,
+              elapsedMicroseconds,
+              backend: agg.backend,
+              query: cleanSql
+            };
+          }
+        }
+
         let count = 0;
         let sumVol = 0;
         let sumSpread = 0;
@@ -384,7 +420,8 @@
       const executeCurrentQuery = () => {
         const sql = input.value;
         const res = this.table.querySql(sql);
-        meta.innerHTML = `⚡ Query executed in <strong>${res.elapsedMicroseconds} μs</strong> (< 0.1ms) | <strong>${res.rowCount}</strong> rows returned`;
+        const engineTag = res.backend || 'TypedArray Vector Engine';
+        meta.innerHTML = `⚡ Query executed in <strong>${res.elapsedMicroseconds} μs</strong> (${engineTag}) | <strong>${res.rowCount}</strong> rows returned`;
         
         if (res.rows.length === 0) {
           wrap.innerHTML = '<div style="color:#eab308; padding:10px;">0 matching records in columnar table.</div>';

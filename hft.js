@@ -1602,9 +1602,23 @@
     const p99LatencyEl = document.getElementById('wasmP99LatencyVal');
 
     if (liveStatusEl) {
+      const kb = wasmCore.wasmSizeBytes ? `${(wasmCore.wasmSizeBytes / 1024).toFixed(1)} KB` : 'active';
       liveStatusEl.innerHTML = wasmCore.isWasmActive
-        ? '<i class="fa-solid fa-bolt"></i> WASM ACTIVE (204 bytes)'
-        : '<i class="fa-solid fa-code"></i> JS CORE ACTIVE';
+        ? `<i class="fa-solid fa-bolt"></i> C++20 WASM (${kb})`
+        : '<i class="fa-solid fa-code"></i> JS FALLBACK';
+    }
+    const sizeSpanEl = document.getElementById('wasmBinarySizeEl');
+    if (sizeSpanEl) {
+      sizeSpanEl.textContent = wasmCore.isWasmActive
+        ? `${wasmCore.wasmSizeBytes.toLocaleString()} bytes (wasm32)`
+        : 'Fallback mode';
+    }
+    // Run honest initial 2,000-order C++20 WASM probe so initial telemetry displays real measured numbers
+    if (wasmCore.isWasmActive) {
+      const initProbe = wasmCore.runBenchmark(2000);
+      if (throughputEl) throughputEl.textContent = `${initProbe.ordersPerSec.toLocaleString()}/s`;
+      if (avgLatencyEl) avgLatencyEl.textContent = `${(initProbe.avgLatencyNs / 1000).toFixed(2)} µs`;
+      if (p99LatencyEl) p99LatencyEl.textContent = `${initProbe.p99LatencyUs.toFixed(2)} µs`;
     }
 
     const renderWasmBook = () => {
@@ -2260,17 +2274,39 @@
         btnBenchmark.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Benchmarking...';
         btnBenchmark.disabled = true;
 
-        setTimeout(() => {
+        requestAnimationFrame(() => {
+          const iterations = 10000;
+          const t0 = performance.now();
+          if (typeof window.HsJammEngine !== 'undefined') {
+            for (let i = 0; i < iterations; i++) {
+              window.HsJammEngine.calculateQuotes({ spot: 1287.5 + (i % 5) * 0.1, inventory: (i % 3) - 1, jumpIntensityBid: 0.85, jumpIntensityAsk: 0.20 });
+            }
+          }
+          if (typeof window.SeMicropriceEngine !== 'undefined') {
+            const bids = [5200, 3100, 1800, 950, 420];
+            const asks = [1850, 3900, 2400, 1100, 650];
+            for (let i = 0; i < iterations; i++) {
+              window.SeMicropriceEngine.calculateMicroPrice({ mid: 1287.5, spread: 0.5, bids, asks, omega: 0.15 });
+            }
+          }
+          let wasmTag = 'JS';
+          if (typeof window.WasmQuantEngine !== 'undefined' && window.WasmQuantEngine.isRustWasmReady()) {
+            window.WasmQuantEngine.runPremAlphaBenchmark(iterations);
+            wasmTag = 'Rust WASM';
+          }
+          const t1 = performance.now();
+          const avgUs = Math.max(0.01, ((t1 - t0) * 1000) / iterations);
+
           updateHsJammUI();
           updateSeMicropriceUI();
           updateFShrinkUI();
           updateDkShieldUI();
-          btnBenchmark.innerHTML = '<i class="fa-solid fa-check"></i> Benchmark Verified (Sub-50ns)';
+          btnBenchmark.innerHTML = `<i class="fa-solid fa-check"></i> Measured (${avgUs.toFixed(2)} µs/cycle · ${wasmTag})`;
           setTimeout(() => {
             btnBenchmark.innerHTML = originalText;
             btnBenchmark.disabled = false;
-          }, 2500);
-        }, 350);
+          }, 3000);
+        });
       });
     }
 

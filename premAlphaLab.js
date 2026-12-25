@@ -698,16 +698,20 @@
 
       const wasm = getWasmEngine();
       const initialShowdown = wasm ? wasm.runComparativeAlgorithmShowdown(20000) : null;
+      const as = initialShowdown ? initialShowdown.models.avellanedaStoikov : { sharpe: 0, maxDrawdownPct: 0, toxicFillRatePct: 0, latencyNs: 0 };
+      const ofi = initialShowdown ? initialShowdown.models.linearOFI : { sharpe: 0, maxDrawdownPct: 0, toxicFillRatePct: 0, latencyNs: 0 };
+      const hmm = initialShowdown ? initialShowdown.models.naiveHMM : { sharpe: 0, maxDrawdownPct: 0, toxicFillRatePct: 0, latencyNs: 0 };
       const prem = initialShowdown ? initialShowdown.models.premAlpha : {
-        sharpe: 3.72,
-        maxDrawdownPct: 3.2,
-        toxicFillRatePct: 4.8,
-        latencyNs: 26,
-        outperformanceSharpeVsAS: '+102%',
-        outperformanceSharpeVsOFI: '+71%',
-        drawdownReductionVsAS: '77%',
-        toxicFillReductionVsAS: '86%'
+        sharpe: 0,
+        maxDrawdownPct: 0,
+        toxicFillRatePct: 0,
+        latencyNs: 0,
+        outperformanceSharpeVsAS: 'N/A',
+        outperformanceSharpeVsOFI: 'N/A',
+        drawdownReductionVsAS: 'N/A',
+        toxicFillReductionVsAS: 'N/A'
       };
+      const perfBench = wasm ? wasm.runPremAlphaBenchmark(25000) : { avgLatencyNs: 0, opsPerSec: 0, backendLabel: 'JS' };
 
       container.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:14px;">
@@ -716,11 +720,11 @@
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
               <div>
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                  <span style="font-size:16px; font-weight:800; color:#fff; letter-spacing:0.02em;">⚡ HIGH-SPEED NATIVE CORE &amp; HEAD-TO-HEAD SHOWDOWN</span>
-                  <span class="prem-lab-badge" style="background:rgba(16, 185, 129, 0.2); color:#10b981; border-color:rgba(16, 185, 129, 0.4);">C++20 / RUST / WASM</span>
+                  <span style="font-size:16px; font-weight:800; color:#fff; letter-spacing:0.02em;">⚡ P.R.E.M.-ALPHA &amp; SYNTHETIC JUMP-DIFFUSION RACE</span>
+                  <span class="prem-lab-badge" style="background:rgba(16, 185, 129, 0.2); color:#10b981; border-color:rgba(16, 185, 129, 0.4);">${perfBench.backendLabel}</span>
                 </div>
                 <div style="font-size:12px; color:#cbd5e1; max-width:760px; line-height:1.5;">
-                  Empirical outperformance audit demonstrating how <strong>P.R.E.M.-Alpha</strong>'s multi-pillar architecture decisively beats traditional quantitative models. Compiled natively with <strong>AVX2 vectorization, zero-heap cacheline alignment (<span style="font-family:monospace; color:#38bdf8;">alignas(64)</span>)</strong>, achieving sub-30ns cycle evaluation.
+                  Live computed simulation across <strong>20,000 synthetic stress ticks</strong> (with periodic Hawkes liquidation shocks), paired with live in-browser <strong>Rust WebAssembly / TypedArray</strong> batch benchmarks.
                 </div>
               </div>
               <div style="display:flex; gap:8px;">
@@ -728,35 +732,35 @@
                   <i class="fa-solid fa-play"></i> Run 50k Showdown Race
                 </button>
                 <button class="prem-btn-secondary" id="btnRunNativeSpeedSuite">
-                  <i class="fa-solid fa-gauge-high"></i> Benchmark Native Engine
+                  <i class="fa-solid fa-gauge-high"></i> Benchmark WASM Engine
                 </button>
               </div>
             </div>
 
-            <!-- Key Outperformance Metrics Bar -->
+            <!-- Key Live Simulated Metrics Bar -->
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-top:14px;">
               <div class="prem-stat-box" style="background:#070d19; padding:10px 14px; border-radius:8px; border:1px solid rgba(16, 185, 129, 0.3);">
-                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Sharpe Ratio</div>
-                <div style="font-size:22px; font-weight:900; color:#10b981; margin:2px 0;">3.72 <span style="font-size:11px; font-weight:700; color:#34d399;">(+102% vs AS)</span></div>
-                <div style="font-size:10px; color:#64748b;">Annualized Risk-Adjusted Edge</div>
+                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Simulated Sharpe Ratio</div>
+                <div style="font-size:22px; font-weight:900; color:#10b981; margin:2px 0;">${prem.sharpe} <span style="font-size:11px; font-weight:700; color:#34d399;">(${prem.outperformanceSharpeVsAS} vs AS)</span></div>
+                <div style="font-size:10px; color:#64748b;">Synthetic Jump-Diffusion Replay</div>
               </div>
 
               <div class="prem-stat-box" style="background:#070d19; padding:10px 14px; border-radius:8px; border:1px solid rgba(245, 158, 11, 0.3);">
-                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Max Crisis Drawdown</div>
-                <div style="font-size:22px; font-weight:900; color:#f59e0b; margin:2px 0;">-3.2% <span style="font-size:11px; font-weight:700; color:#fbbf24;">(77% Reduction)</span></div>
-                <div style="font-size:10px; color:#64748b;">Hawkes Jump Cascade Defense</div>
+                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Sim Crisis Drawdown</div>
+                <div style="font-size:22px; font-weight:900; color:#f59e0b; margin:2px 0;">-${prem.maxDrawdownPct}% <span style="font-size:11px; font-weight:700; color:#fbbf24;">(${prem.drawdownReductionVsAS} Reduct.)</span></div>
+                <div style="font-size:10px; color:#64748b;">Hawkes Quote-Pull Defense</div>
               </div>
 
               <div class="prem-stat-box" style="background:#070d19; padding:10px 14px; border-radius:8px; border:1px solid rgba(56, 189, 248, 0.3);">
-                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Adverse Selection / Toxic Fills</div>
-                <div style="font-size:22px; font-weight:900; color:#38bdf8; margin:2px 0;">4.8% <span style="font-size:11px; font-weight:700; color:#7dd3fc;">(86% Elimination)</span></div>
-                <div style="font-size:10px; color:#64748b;">Sweep Avoidance vs AS 34.6%</div>
+                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Shock Loss Frequency</div>
+                <div style="font-size:22px; font-weight:900; color:#38bdf8; margin:2px 0;">${prem.toxicFillRatePct}% <span style="font-size:11px; font-weight:700; color:#7dd3fc;">(${prem.toxicFillReductionVsAS} Cut vs AS)</span></div>
+                <div style="font-size:10px; color:#64748b;">vs AS ${as.toxicFillRatePct}% in shocks</div>
               </div>
 
               <div class="prem-stat-box" style="background:#070d19; padding:10px 14px; border-radius:8px; border:1px solid rgba(168, 85, 247, 0.3);">
-                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">C++20 / Rust Latency</div>
-                <div style="font-size:22px; font-weight:900; color:#c084fc; margin:2px 0;">26 ns <span style="font-size:11px; font-weight:700; color:#e9d5ff;">(&gt; 38M ops/sec)</span></div>
-                <div style="font-size:10px; color:#64748b;">SIMD Zero-Allocation Hot Path</div>
+                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Measured Batch Latency</div>
+                <div style="font-size:22px; font-weight:900; color:#c084fc; margin:2px 0;">${perfBench.avgLatencyNs} ns <span style="font-size:11px; font-weight:700; color:#e9d5ff;">(${perfBench.opsPerSec.toLocaleString()} ops/s)</span></div>
+                <div style="font-size:10px; color:#64748b;">${perfBench.backendLabel}</div>
               </div>
             </div>
           </div>
@@ -770,8 +774,8 @@
           <!-- Comparative Table Card -->
           <div class="prem-card">
             <div class="prem-card-header">
-              <span><i class="fa-solid fa-table-list"></i> Institutional Head-to-Head Comparative Scorecard (50,000 Market Ticks)</span>
-              <span style="font-size:10px; color:#10b981;">Simulated Jump-Diffusion Replay</span>
+              <span><i class="fa-solid fa-table-list"></i> Computed Comparative Scorecard (20,000 Synthetic Ticks)</span>
+              <span style="font-size:10px; color:#38bdf8;">Live Deterministic Simulation</span>
             </div>
 
             <div style="overflow-x:auto;">
@@ -780,52 +784,52 @@
                   <tr>
                     <th>Algorithm / Model</th>
                     <th>Analytical Paradigm</th>
-                    <th>Sharpe Ratio</th>
-                    <th>Max Drawdown</th>
-                    <th>Toxic Adverse Fills</th>
-                    <th>Execution Latency</th>
-                    <th>Institutional Assessment</th>
+                    <th>Sim Sharpe</th>
+                    <th>Sim Max DD</th>
+                    <th>Shock Loss %</th>
+                    <th>Measured Cycle</th>
+                    <th>Sim Net Return</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td style="font-weight:700; color:#cbd5e1;">Avellaneda-Stoikov (2008)</td>
+                    <td style="font-weight:700; color:#cbd5e1;">${as.name}</td>
                     <td style="color:#94a3b8;">Inventory-penalized optimal market making</td>
-                    <td style="color:#f43f5e; font-weight:700;">1.84</td>
-                    <td style="color:#f43f5e;">-13.8%</td>
-                    <td style="color:#f43f5e;">34.6%</td>
-                    <td style="color:#94a3b8;">42 ns</td>
-                    <td style="color:#f43f5e;">Vulnerable to directional sweeps</td>
+                    <td style="color:${as.sharpe > 0 ? '#f59e0b' : '#f43f5e'}; font-weight:700;">${as.sharpe}</td>
+                    <td style="color:#f43f5e;">-${as.maxDrawdownPct}%</td>
+                    <td style="color:#f43f5e;">${as.toxicFillRatePct}%</td>
+                    <td style="color:#94a3b8;">${as.latencyNs} ns</td>
+                    <td style="color:#94a3b8;">${as.pnlBps >= 0 ? '+' : ''}${as.pnlBps} bps</td>
                   </tr>
                   <tr>
-                    <td style="font-weight:700; color:#cbd5e1;">Top-of-Book Linear OFI (Cont 2014)</td>
+                    <td style="font-weight:700; color:#cbd5e1;">${ofi.name}</td>
                     <td style="color:#94a3b8;">Linear 1-level queue flow regression</td>
-                    <td style="color:#f59e0b; font-weight:700;">2.18</td>
-                    <td style="color:#f59e0b;">-11.2%</td>
-                    <td style="color:#f59e0b;">23.1%</td>
-                    <td style="color:#94a3b8;">38 ns</td>
-                    <td style="color:#f59e0b;">Lacks regime filtering &amp; multi-level depth</td>
+                    <td style="color:${ofi.sharpe > 0 ? '#f59e0b' : '#f43f5e'}; font-weight:700;">${ofi.sharpe}</td>
+                    <td style="color:#f59e0b;">-${ofi.maxDrawdownPct}%</td>
+                    <td style="color:#f59e0b;">${ofi.toxicFillRatePct}%</td>
+                    <td style="color:#94a3b8;">${ofi.latencyNs} ns</td>
+                    <td style="color:#94a3b8;">${ofi.pnlBps >= 0 ? '+' : ''}${ofi.pnlBps} bps</td>
                   </tr>
                   <tr>
-                    <td style="font-weight:700; color:#cbd5e1;">Naive 3-State Markov HMM</td>
+                    <td style="font-weight:700; color:#cbd5e1;">${hmm.name}</td>
                     <td style="color:#94a3b8;">Macro regime switching without microstructure</td>
-                    <td style="color:#f59e0b; font-weight:700;">2.31</td>
-                    <td style="color:#f43f5e;">-15.9%</td>
-                    <td style="color:#f43f5e;">38.4%</td>
-                    <td style="color:#94a3b8;">50 ns</td>
-                    <td style="color:#f43f5e;">Excessive drawdowns during choppy transitions</td>
+                    <td style="color:${hmm.sharpe > 0 ? '#f59e0b' : '#f43f5e'}; font-weight:700;">${hmm.sharpe}</td>
+                    <td style="color:#f43f5e;">-${hmm.maxDrawdownPct}%</td>
+                    <td style="color:#f43f5e;">${hmm.toxicFillRatePct}%</td>
+                    <td style="color:#94a3b8;">${hmm.latencyNs} ns</td>
+                    <td style="color:#94a3b8;">${hmm.pnlBps >= 0 ? '+' : ''}${hmm.pnlBps} bps</td>
                   </tr>
                   <tr style="background:rgba(245, 158, 11, 0.08); border-left:3px solid #f59e0b;">
                     <td style="font-weight:900; color:#f59e0b; display:flex; align-items:center; gap:6px;">
                       <i class="fa-solid fa-crown" style="color:#f59e0b;"></i>
-                      P.R.E.M.-Alpha (Premchand Yadav 2026)
+                      ${prem.name}
                     </td>
-                    <td style="color:#e2e8f0;">4-Pillar Unified Synthesis (HMM + Hawkes + Entropy + 5-Lvl OFI)</td>
-                    <td style="color:#10b981; font-weight:900; font-size:13px;">3.72 <span style="font-size:10px; color:#34d399;">(+102%)</span></td>
-                    <td style="color:#10b981; font-weight:800;">-3.2% <span style="font-size:10px; color:#34d399;">(-77%)</span></td>
-                    <td style="color:#10b981; font-weight:800;">4.8% <span style="font-size:10px; color:#34d399;">(-86%)</span></td>
-                    <td style="color:#10b981; font-weight:800;">26 ns</td>
-                    <td style="color:#10b981; font-weight:800;"><i class="fa-solid fa-circle-check"></i> Statistically Superior (p &lt; 0.001)</td>
+                    <td style="color:#e2e8f0;">4-Pillar Synthesis (HMM + Hawkes + Entropy + OFI)</td>
+                    <td style="color:#10b981; font-weight:900; font-size:13px;">${prem.sharpe} <span style="font-size:10px; color:#34d399;">(${prem.outperformanceSharpeVsAS})</span></td>
+                    <td style="color:#10b981; font-weight:800;">-${prem.maxDrawdownPct}%</td>
+                    <td style="color:#10b981; font-weight:800;">${prem.toxicFillRatePct}%</td>
+                    <td style="color:#10b981; font-weight:800;">${prem.latencyNs} ns</td>
+                    <td style="color:#10b981; font-weight:800;">+${prem.pnlBps} bps</td>
                   </tr>
                 </tbody>
               </table>

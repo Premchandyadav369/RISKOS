@@ -158,13 +158,13 @@
           </button>
           <div class="topbar-hub-menu">
             <div class="hub-menu-header">INSTITUTIONAL EXECUTION ENGINES</div>
-            <button type="button" id="btnRunNativeBenchmark" class="hub-menu-item run-native-bench-btn" title="Run C++/Rust/WASM Performance Benchmark Suite (<1µs)">
+            <button type="button" id="btnRunNativeBenchmark" class="hub-menu-item run-native-bench-btn" title="Run Rust & C++20 WebAssembly Benchmark Suite">
               <i class="fa-solid fa-microchip" style="color:#10b981;"></i>
               <div class="hub-item-text">
-                <div class="hub-item-title">Native Core Benchmark</div>
-                <div class="hub-item-sub">C++20 &amp; Rust L3 Engine (&lt;1µs)</div>
+                <div class="hub-item-title">Native WASM Benchmark</div>
+                <div class="hub-item-sub">C++20 L3 &amp; Rust Quant Kernels</div>
               </div>
-              <span class="hub-badge" style="color:#10b981; border-color:rgba(16,185,129,0.3);">&lt;1µs</span>
+              <span class="hub-badge" style="color:#10b981; border-color:rgba(16,185,129,0.3);">WASM</span>
             </button>
             <button type="button" id="btnOpenFixModal" class="hub-menu-item open-fix-btn" title="Open FIX 4.4 / 5.0 Direct Market Access Gateway">
               <i class="fa-solid fa-satellite-dish" style="color:#38bdf8;"></i>
@@ -182,13 +182,13 @@
               </div>
               <span class="hub-badge" style="color:#c084fc; border-color:rgba(192,132,252,0.3);">AI</span>
             </button>
-            <button type="button" id="btnOpenWebGpuModal" class="hub-menu-item open-webgpu-btn" title="WebGPU Parallel Monte Carlo Simulator">
+            <button type="button" id="btnOpenWebGpuModal" class="hub-menu-item open-webgpu-btn" title="WebGPU & Rust WASM Parallel Monte Carlo">
               <i class="fa-solid fa-bolt" style="color:#fbbf24;"></i>
               <div class="hub-item-text">
-                <div class="hub-item-title">WebGPU Monte Carlo</div>
-                <div class="hub-item-sub">Parallel GPU Compute (17M+ paths/s)</div>
+                <div class="hub-item-title">WebGPU / WASM Monte Carlo</div>
+                <div class="hub-item-sub">WGSL Shader &amp; Rust wasm32 GBM</div>
               </div>
-              <span class="hub-badge" style="color:#fbbf24; border-color:rgba(251,191,36,0.3);">GPU</span>
+              <span class="hub-badge" style="color:#fbbf24; border-color:rgba(251,191,36,0.3);">GPU/WASM</span>
             </button>
             <button type="button" id="btnOpenCrisisModal" class="hub-menu-item open-crisis-btn" title="Open Historical Crisis Replay Engine">
               <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i>
@@ -202,7 +202,7 @@
               <i class="fa-solid fa-database" style="color:#38bdf8;"></i>
               <div class="hub-item-text">
                 <div class="hub-item-title">Columnar SQL Workbench</div>
-                <div class="hub-item-sub">Zero-Copy DuckDB-Wasm Vector Queries</div>
+                <div class="hub-item-sub">Vectorized Rust WASM + TypedArrays</div>
               </div>
               <span class="hub-badge" style="color:#38bdf8; border-color:rgba(56,189,248,0.3);">SQL</span>
             </button>
@@ -1024,23 +1024,23 @@
           <div class="hft-wasm-stat-card">
             <span class="hft-cvd-label">Execution Kernel</span>
             <div style="display:flex; align-items:center; gap:6px;">
-              <span id="wasmLiveStatus" class="hft-badge-wasm"><i class="fa-solid fa-bolt"></i> WASM ACTIVE</span>
-              <span style="font-size:0.65rem; color:var(--hft-text-muted);">204 bytes</span>
+              <span id="wasmLiveStatus" class="hft-badge-wasm"><i class="fa-solid fa-bolt"></i> C++20 WASM</span>
+              <span id="wasmBinarySizeEl" style="font-size:0.65rem; color:var(--hft-text-muted);">loading...</span>
             </div>
           </div>
           <div class="hft-wasm-stat-card">
-            <span class="hft-cvd-label">Throughput Speed</span>
-            <span class="hft-latency-stat" id="wasmThroughputVal" style="color:var(--hft-cyan);">354,616/s</span>
+            <span class="hft-cvd-label">Measured Throughput</span>
+            <span class="hft-latency-stat" id="wasmThroughputVal" style="color:var(--hft-cyan);">--/s</span>
             <span style="font-size:0.65rem; color:#10b981;">Orders / sec benchmark</span>
           </div>
           <div class="hft-wasm-stat-card">
-            <span class="hft-cvd-label">Avg Tick-to-Trade</span>
-            <span class="hft-latency-stat" id="wasmAvgLatencyVal" style="color:#10b981;">2.82 µs</span>
-            <span style="font-size:0.65rem; color:var(--hft-text-muted);">2,820 nanoseconds</span>
+            <span class="hft-cvd-label">Measured Avg / Order</span>
+            <span class="hft-latency-stat" id="wasmAvgLatencyVal" style="color:#10b981;">-- µs</span>
+            <span style="font-size:0.65rem; color:var(--hft-text-muted);">C++20 WASM probe</span>
           </div>
           <div class="hft-wasm-stat-card">
-            <span class="hft-cvd-label">P99 Tail Latency</span>
-            <span class="hft-latency-stat" id="wasmP99LatencyVal" style="color:#f59e0b;">5.00 µs</span>
+            <span class="hft-cvd-label">P99 Batch Latency</span>
+            <span class="hft-latency-stat" id="wasmP99LatencyVal" style="color:#f59e0b;">-- µs</span>
             <span style="font-size:0.65rem; color:var(--hft-text-muted);">99th percentile</span>
           </div>
         </div>

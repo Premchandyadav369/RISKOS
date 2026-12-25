@@ -18,3 +18,7 @@ scratch/
 .env.*
 *.env
 audit_findings.json
+rust/target/
+backend/cpp/*.dll
+backend/cpp/*.so
+backend/cpp/*.dylib

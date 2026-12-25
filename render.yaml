@@ -3,7 +3,7 @@ services:
     name: riskos-backend
     runtime: python
     plan: free
-    buildCommand: pip install -r backend/requirements.txt
+    buildCommand: python backend/cpp/build_native.py && pip install -r backend/requirements.txt
     startCommand: python backend/run.py
     healthCheckPath: /health
     envVars:

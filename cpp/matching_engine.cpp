@@ -13,9 +13,21 @@
  * Performance Target: < 500 nanoseconds tick-to-trade on modern x86_64 / WebAssembly
  */
 
-#include <cstdint>
-#include <cstring>
-#include <algorithm>
+#include <stdint.h>
+#include <stddef.h>
+
+namespace {
+inline uint32_t min_u32(uint32_t a, uint32_t b) {
+    return (a < b) ? a : b;
+}
+
+inline void zero_mem(void* dst, size_t n) {
+    uint8_t* p = static_cast<uint8_t*>(dst);
+    for (size_t i = 0; i < n; ++i) {
+        p[i] = 0;
+    }
+}
+} // namespace
 
 // Cache line size for modern microarchitectures
 constexpr size_t CACHE_LINE = 64;
@@ -38,7 +50,6 @@ enum OrderStatus : uint32_t {
     STATUS_CANCELLED = 3
 };
 
-#pragma pack(push, 1)
 struct alignas(32) Order {
     uint64_t id;             // Unique 64-bit client/engine order ID
     uint32_t price_cents;    // Price in integer cents/ticks (avoids floating point errors)
@@ -57,7 +68,6 @@ struct alignas(32) PriceLevel {
     uint32_t head_order_idx; // Oldest resting order at this price (FIFO queue head)
     uint32_t tail_order_idx; // Newest resting order at this price (FIFO queue tail)
 };
-#pragma pack(pop)
 
 class alignas(CACHE_LINE) MatchingEngine {
 private:
@@ -79,15 +89,13 @@ private:
     uint64_t total_volume_matched;
 
 public:
-    MatchingEngine() {
-        reset();
-    }
+    MatchingEngine() = default;
 
     void reset() {
-        std::memset(order_pool, 0, sizeof(order_pool));
-        std::memset(buy_levels, 0, sizeof(buy_levels));
-        std::memset(sell_levels, 0, sizeof(sell_levels));
-        std::memset(id_to_slot, 0, sizeof(id_to_slot));
+        zero_mem(order_pool, sizeof(order_pool));
+        zero_mem(buy_levels, sizeof(buy_levels));
+        zero_mem(sell_levels, sizeof(sell_levels));
+        zero_mem(id_to_slot, sizeof(id_to_slot));
         next_free_slot = 1; // Slot 0 reserved as NULL
         buy_level_count = 0;
         sell_level_count = 0;
@@ -97,6 +105,7 @@ public:
 
     // Insert limit order with Price-Time priority or cross opposing book
     uint32_t insert_limit(uint64_t id, uint32_t side, uint32_t price_cents, uint32_t qty) {
+        if (next_free_slot == 0) next_free_slot = 1;
         if (qty == 0 || next_free_slot >= MAX_ORDERS) return 0;
 
         uint32_t remaining = qty;
@@ -110,7 +119,7 @@ public:
 
                 while (remaining > 0 && curr_slot != 0) {
                     Order& resting = order_pool[curr_slot];
-                    uint32_t fill_qty = std::min(remaining, resting.remaining_qty);
+                    uint32_t fill_qty = min_u32(remaining, resting.remaining_qty);
                     
                     remaining -= fill_qty;
                     resting.remaining_qty -= fill_qty;
@@ -141,7 +150,7 @@ public:
 
                 while (remaining > 0 && curr_slot != 0) {
                     Order& resting = order_pool[curr_slot];
-                    uint32_t fill_qty = std::min(remaining, resting.remaining_qty);
+                    uint32_t fill_qty = min_u32(remaining, resting.remaining_qty);
 
                     remaining -= fill_qty;
                     resting.remaining_qty -= fill_qty;
@@ -205,7 +214,7 @@ public:
 
                 while (remaining > 0 && curr_slot != 0) {
                     Order& resting = order_pool[curr_slot];
-                    uint32_t fill_qty = std::min(remaining, resting.remaining_qty);
+                    uint32_t fill_qty = min_u32(remaining, resting.remaining_qty);
 
                     remaining -= fill_qty;
                     resting.remaining_qty -= fill_qty;
@@ -235,7 +244,7 @@ public:
 
                 while (remaining > 0 && curr_slot != 0) {
                     Order& resting = order_pool[curr_slot];
-                    uint32_t fill_qty = std::min(remaining, resting.remaining_qty);
+                    uint32_t fill_qty = min_u32(remaining, resting.remaining_qty);
 
                     remaining -= fill_qty;
                     resting.remaining_qty -= fill_qty;
@@ -264,7 +273,7 @@ public:
         return qty - remaining;
     }
 
-    // Cancel order in O(1) via hash table lookup
+    // Cancel order in O(1) via hash table lookup & unlink from FIFO level
     bool cancel_order(uint64_t id) {
         uint32_t hash_id = static_cast<uint32_t>(id % MAX_ORDERS);
         uint32_t slot = id_to_slot[hash_id];
@@ -274,8 +283,33 @@ public:
         if (ord.id != id || ord.status != STATUS_ACTIVE) return false;
 
         ord.status = STATUS_CANCELLED;
-        // Invalidate slot
         id_to_slot[hash_id] = 0;
+
+        PriceLevel* levels = (ord.side == SIDE_BUY) ? buy_levels : sell_levels;
+        uint32_t level_count = (ord.side == SIDE_BUY) ? buy_level_count : sell_level_count;
+        for (uint32_t i = 0; i < level_count; ++i) {
+            if (levels[i].price_cents == ord.price_cents) {
+                if (ord.prev_order_idx != 0) {
+                    order_pool[ord.prev_order_idx].next_order_idx = ord.next_order_idx;
+                } else {
+                    levels[i].head_order_idx = ord.next_order_idx;
+                }
+                if (ord.next_order_idx != 0) {
+                    order_pool[ord.next_order_idx].prev_order_idx = ord.prev_order_idx;
+                } else {
+                    levels[i].tail_order_idx = ord.prev_order_idx;
+                }
+                levels[i].total_volume = (levels[i].total_volume >= ord.remaining_qty)
+                    ? (levels[i].total_volume - ord.remaining_qty) : 0;
+                if (levels[i].order_count > 0) levels[i].order_count--;
+                if (levels[i].order_count == 0 || levels[i].total_volume == 0) {
+                    if (ord.side == SIDE_BUY) remove_buy_level(i);
+                    else remove_sell_level(i);
+                }
+                break;
+            }
+        }
+        ord.remaining_qty = 0;
         return true;
     }
 
@@ -291,6 +325,25 @@ public:
     uint32_t get_sell_depth_count() const { return sell_level_count; }
     uint64_t get_total_trades() const { return total_trades_executed; }
     uint64_t get_total_volume() const { return total_volume_matched; }
+
+    uint32_t get_buy_level_price(uint32_t idx) const {
+        return (idx < buy_level_count) ? buy_levels[idx].price_cents : 0;
+    }
+    uint32_t get_buy_level_volume(uint32_t idx) const {
+        return (idx < buy_level_count) ? buy_levels[idx].total_volume : 0;
+    }
+    uint32_t get_buy_level_orders(uint32_t idx) const {
+        return (idx < buy_level_count) ? buy_levels[idx].order_count : 0;
+    }
+    uint32_t get_sell_level_price(uint32_t idx) const {
+        return (idx < sell_level_count) ? sell_levels[idx].price_cents : 0;
+    }
+    uint32_t get_sell_level_volume(uint32_t idx) const {
+        return (idx < sell_level_count) ? sell_levels[idx].total_volume : 0;
+    }
+    uint32_t get_sell_level_orders(uint32_t idx) const {
+        return (idx < sell_level_count) ? sell_levels[idx].order_count : 0;
+    }
 
 private:
     void add_to_buy_book(uint32_t order_slot) {
@@ -374,7 +427,7 @@ private:
 };
 
 // Global singleton engine instance for WebAssembly runtime
-static MatchingEngine g_engine;
+MatchingEngine g_engine;
 
 // C Linkage API for WebAssembly (WASM) & Native Shared Library Exports
 extern "C" {
@@ -410,16 +463,53 @@ extern "C" {
         return g_engine.get_sell_depth_count();
     }
 
-    uint64_t engine_get_total_trades() {
-        return g_engine.get_total_trades();
+    uint32_t engine_get_buy_level_price(uint32_t idx) {
+        return g_engine.get_buy_level_price(idx);
     }
 
-    uint64_t engine_get_total_volume() {
-        return g_engine.get_total_volume();
+    uint32_t engine_get_buy_level_volume(uint32_t idx) {
+        return g_engine.get_buy_level_volume(idx);
     }
 
-    // High-speed benchmark: inserts N alternating buy and sell orders, matches them, and returns executed trades
-    uint64_t engine_benchmark_burst(uint32_t order_count) {
+    uint32_t engine_get_buy_level_orders(uint32_t idx) {
+        return g_engine.get_buy_level_orders(idx);
+    }
+
+    uint32_t engine_get_sell_level_price(uint32_t idx) {
+        return g_engine.get_sell_level_price(idx);
+    }
+
+    uint32_t engine_get_sell_level_volume(uint32_t idx) {
+        return g_engine.get_sell_level_volume(idx);
+    }
+
+    uint32_t engine_get_sell_level_orders(uint32_t idx) {
+        return g_engine.get_sell_level_orders(idx);
+    }
+
+    uint32_t engine_get_total_trades() {
+        return static_cast<uint32_t>(g_engine.get_total_trades());
+    }
+
+    uint32_t engine_get_total_volume() {
+        return static_cast<uint32_t>(g_engine.get_total_volume());
+    }
+
+    // 32-bit JS-friendly wrappers avoid BigInt overhead in standard WASM FFI
+    uint32_t engine_insert_limit_u32(uint32_t id, uint32_t side, uint32_t price_cents, uint32_t qty) {
+        return g_engine.insert_limit(static_cast<uint64_t>(id), side, price_cents, qty);
+    }
+
+    uint32_t engine_execute_market_u32(uint32_t side, uint32_t qty) {
+        uint64_t cost = 0;
+        return g_engine.execute_market(side, qty, &cost);
+    }
+
+    uint32_t engine_cancel_order_u32(uint32_t id) {
+        return g_engine.cancel_order(static_cast<uint64_t>(id)) ? 1u : 0u;
+    }
+
+    uint32_t engine_benchmark_burst(uint32_t order_count) {
         g_engine.reset();
         uint32_t base_price = 10000; // $100.00
         for (uint32_t i = 1; i <= order_count; i++) {
@@ -428,10 +518,13 @@ extern "C" {
             uint32_t price = (side == SIDE_BUY) ? (base_price - delta) : (base_price + delta);
             g_engine.insert_limit(i, side, price, 10);
         }
-        // Execute market sweep to clear book
         uint64_t cost = 0;
         g_engine.execute_market(SIDE_BUY, order_count * 5, &cost);
         g_engine.execute_market(SIDE_SELL, order_count * 5, &cost);
-        return g_engine.get_total_trades();
+        return static_cast<uint32_t>(g_engine.get_total_trades());
+    }
+
+    uint32_t benchmark_burst(uint32_t order_count) {
+        return engine_benchmark_burst(order_count);
     }
 }

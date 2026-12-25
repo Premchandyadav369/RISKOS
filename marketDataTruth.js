@@ -148,12 +148,12 @@
 
   // ── Standardized Data Provenance Vocabulary ────────────────────────────────
   const DATA_STATES = {
-    LIVE: { code: 'LIVE', label: '[🟢 LIVE STREAM - SIMULATED 100ms]', badgeClass: 'truth-live', color: '#10b981', isLive: true },
+    LIVE: { code: 'LIVE', label: '[🟢 LIVE MARKET FEED]', badgeClass: 'truth-live', color: '#10b981', isLive: true },
     DELAYED: { code: 'DELAYED', label: '[🟡 DELAYED 15M (NSE)]', badgeClass: 'truth-delayed', color: '#f59e0b', isLive: false },
     CACHED: { code: 'CACHED', label: 'CACHED SNAPSHOT', badgeClass: 'truth-cached', color: '#60a5fa', isLive: false },
     FALLBACK: { code: 'FALLBACK', label: 'FALLBACK PROVIDER', badgeClass: 'truth-fallback', color: '#a855f7', isLive: false },
     HISTORICAL: { code: 'HISTORICAL', label: 'HISTORICAL OBSERVATION', badgeClass: 'truth-historical', color: '#94a3b8', isLive: false },
-    SIMULATED: { code: 'SIMULATED', label: 'SIMULATED SCENARIO', badgeClass: 'truth-simulated', color: '#ec4899', isLive: false },
+    SIMULATED: { code: 'SIMULATED', label: '[🧪 SIMULATED SCENARIO]', badgeClass: 'truth-simulated', color: '#ec4899', isLive: false },
     SYNTHETIC: { code: 'SYNTHETIC', label: 'SYNTHETIC RESEARCH DATA', badgeClass: 'truth-synthetic', color: '#f43f5e', isLive: false },
     MARKET_CLOSED: { code: 'MARKET_CLOSED', label: 'MARKET CLOSED', badgeClass: 'truth-closed', color: '#71717a', isLive: false },
     UNAVAILABLE: { code: 'UNAVAILABLE', label: 'DATA UNAVAILABLE', badgeClass: 'truth-unavailable', color: '#ef4444', isLive: false }

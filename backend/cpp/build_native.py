@@ -18,11 +18,18 @@ SRC_FILE = os.path.join(SCRIPT_DIR, "src", "riskos_fast_engine.cpp")
 SYSTEM = platform.system()
 
 def find_compiler():
-    # Priority: g++, clang++, cl
+    # Priority: g++, clang++, zig c++, cl
     for comp in ["g++", "clang++", "cl"]:
         path = shutil.which(comp)
         if path:
             return comp, path
+    zig_candidates = [
+        shutil.which("zig"),
+        os.path.join(os.path.expanduser("~"), "tools", "zig", "zig.exe"),
+    ]
+    for z in zig_candidates:
+        if z and os.path.exists(z):
+            return "zig", z
     return None, None
 
 def build():
@@ -51,6 +58,19 @@ def build():
             "-O3",
             "-march=native",
             "-ffast-math",
+            "-shared",
+            "-fPIC",
+            f"-I{INCLUDE_DIR}",
+            SRC_FILE,
+            "-o",
+            out_file
+        ]
+    elif compiler == "zig":
+        cmd = [
+            comp_path,
+            "c++",
+            "-std=c++20",
+            "-O3",
             "-shared",
             "-fPIC",
             f"-I{INCLUDE_DIR}",

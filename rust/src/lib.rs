@@ -310,3 +310,234 @@ pub extern "C" fn riskos_prem_alpha(
     0
 }
 
+// ==========================================================================
+// WASM LINEAR MEMORY & HIGH-THROUGHPUT BATCH KERNEL EXPORTS
+// ==========================================================================
+
+/// Allocate a contiguous buffer of `len` f64 elements in Rust WASM linear memory
+#[no_mangle]
+pub extern "C" fn riskos_wasm_alloc_f64(len: usize) -> *mut f64 {
+    if len == 0 {
+        return std::ptr::null_mut();
+    }
+    let mut vec = vec![0.0_f64; len];
+    let ptr = vec.as_mut_ptr();
+    std::mem::forget(vec);
+    ptr
+}
+
+/// Free a previously allocated f64 buffer from Rust WASM linear memory
+#[no_mangle]
+pub extern "C" fn riskos_wasm_free_f64(ptr: *mut f64, len: usize) {
+    if !ptr.is_null() && len > 0 {
+        unsafe {
+            let _ = Vec::from_raw_parts(ptr, len, len);
+        }
+    }
+}
+
+/// Scalar Black-Scholes price return (zero-struct-pointer overhead for WASM JS callers)
+#[no_mangle]
+pub extern "C" fn riskos_black_scholes_price(
+    s: f64,
+    k: f64,
+    t: f64,
+    r: f64,
+    sigma: f64,
+    is_call: i32,
+) -> f64 {
+    price_black_scholes(s, k, t, r, sigma, is_call != 0).price
+}
+
+/// Hawkes recursive intensity benchmark executed entirely inside compiled Rust WASM
+#[no_mangle]
+pub extern "C" fn riskos_hawkes_benchmark(mu: f64, alpha: f64, beta: f64, events_count: usize) -> f64 {
+    let mut h = HawkesProcess::new(mu, alpha, beta);
+    let mut t_sec = 0.0;
+    for i in 0..events_count {
+        t_sec += 0.0001 + ((i % 5) as f64) * 0.00002;
+        h.register_event(t_sec);
+    }
+    h.intensity_at(t_sec)
+}
+
+/// Monte Carlo Geometric Brownian Motion option pricer in compiled Rust WASM (Xorshift64 + Box-Muller)
+#[no_mangle]
+pub extern "C" fn riskos_monte_carlo_gbm(
+    spot: f64,
+    strike: f64,
+    rate: f64,
+    vol: f64,
+    expiry: f64,
+    num_paths: usize,
+    is_call: i32,
+    seed: u32,
+) -> f64 {
+    if num_paths == 0 || spot <= 0.0 || strike <= 0.0 || expiry <= 0.0 {
+        return 0.0;
+    }
+    let drift = (rate - 0.5 * vol * vol) * expiry;
+    let vol_sqrt_t = vol * expiry.sqrt();
+    let discount = (-rate * expiry).exp();
+    let two_pi = 2.0 * std::f64::consts::PI;
+
+    let mut rng: u64 = if seed == 0 { 0x9E3779B97F4A7C15 } else { (seed as u64) ^ 0x9E3779B97F4A7C15 };
+    let mut next_u01 = || -> f64 {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        let frac = ((rng >> 11) as f64) * (1.0 / 9007199254740992.0);
+        if frac < 1e-12 { 1e-12 } else { frac }
+    };
+
+    let mut sum_payoff = 0.0;
+    let mut i = 0;
+    while i + 1 < num_paths {
+        let u1 = next_u01();
+        let u2 = next_u01();
+        let radius = (-2.0 * u1.ln()).sqrt();
+        let theta = two_pi * u2;
+        let z0 = radius * theta.cos();
+        let z1 = radius * theta.sin();
+
+        let st0 = spot * (drift + vol_sqrt_t * z0).exp();
+        let st1 = spot * (drift + vol_sqrt_t * z1).exp();
+        if is_call != 0 {
+            sum_payoff += (st0 - strike).max(0.0) + (st1 - strike).max(0.0);
+        } else {
+            sum_payoff += (strike - st0).max(0.0) + (strike - st1).max(0.0);
+        }
+        i += 2;
+    }
+    if i < num_paths {
+        let u1 = next_u01();
+        let u2 = next_u01();
+        let z0 = (-2.0 * u1.ln()).sqrt() * (two_pi * u2).cos();
+        let st = spot * (drift + vol_sqrt_t * z0).exp();
+        if is_call != 0 {
+            sum_payoff += (st - strike).max(0.0);
+        } else {
+            sum_payoff += (strike - st).max(0.0);
+        }
+    }
+    discount * (sum_payoff / (num_paths as f64))
+}
+
+/// P.R.E.M.-Alpha batch evaluation executed in compiled Rust WASM (writes alpha_bps to out_alphas)
+#[no_mangle]
+pub extern "C" fn riskos_prem_alpha_batch(
+    mid_prices: *const f64,
+    bulls: *const f64,
+    bears: *const f64,
+    chops: *const f64,
+    ofis: *const f64,
+    entropies: *const f64,
+    etas: *const f64,
+    inventories: *const f64,
+    count: usize,
+    out_alphas: *mut f64,
+) -> usize {
+    if mid_prices.is_null()
+        || bulls.is_null()
+        || bears.is_null()
+        || chops.is_null()
+        || ofis.is_null()
+        || entropies.is_null()
+        || etas.is_null()
+        || inventories.is_null()
+        || out_alphas.is_null()
+        || count == 0
+    {
+        return 0;
+    }
+    let engine = PremAlphaEngine::new(PremAlphaParams::default());
+    unsafe {
+        let m_s = std::slice::from_raw_parts(mid_prices, count);
+        let b_s = std::slice::from_raw_parts(bulls, count);
+        let br_s = std::slice::from_raw_parts(bears, count);
+        let c_s = std::slice::from_raw_parts(chops, count);
+        let o_s = std::slice::from_raw_parts(ofis, count);
+        let e_s = std::slice::from_raw_parts(entropies, count);
+        let et_s = std::slice::from_raw_parts(etas, count);
+        let inv_s = std::slice::from_raw_parts(inventories, count);
+        let out_s = std::slice::from_raw_parts_mut(out_alphas, count);
+        for i in 0..count {
+            out_s[i] = engine
+                .evaluate(m_s[i], [b_s[i], br_s[i], c_s[i]], o_s[i], e_s[i], et_s[i], inv_s[i])
+                .alpha_bps;
+        }
+    }
+    count
+}
+
+/// Columnar vectorized tick aggregation in compiled Rust WASM:
+/// Writes [matched_count, avg_spread, sum_volume, max_volume, min_last, max_last] to out_stats (len 6)
+#[no_mangle]
+pub extern "C" fn riskos_columnar_tick_aggregate(
+    bids: *const f64,
+    asks: *const f64,
+    lasts: *const f64,
+    vols: *const f64,
+    sides: *const f64,
+    count: usize,
+    filter_kind: i32, // 0=none, 1=spread>thresh, 2=vol>thresh, 3=side==1(BUY), 4=side==2(SELL)
+    filter_thresh: f64,
+    out_stats: *mut f64,
+) -> usize {
+    if bids.is_null() || asks.is_null() || lasts.is_null() || vols.is_null() || sides.is_null() || out_stats.is_null() || count == 0 {
+        return 0;
+    }
+    let mut matched = 0_usize;
+    let mut sum_spread = 0.0_f64;
+    let mut sum_vol = 0.0_f64;
+    let mut max_vol = 0.0_f64;
+    let mut min_last = f64::INFINITY;
+    let mut max_last = f64::NEG_INFINITY;
+
+    unsafe {
+        let b_s = std::slice::from_raw_parts(bids, count);
+        let a_s = std::slice::from_raw_parts(asks, count);
+        let l_s = std::slice::from_raw_parts(lasts, count);
+        let v_s = std::slice::from_raw_parts(vols, count);
+        let s_s = std::slice::from_raw_parts(sides, count);
+        let out_s = std::slice::from_raw_parts_mut(out_stats, 6);
+
+        for i in 0..count {
+            let spread = a_s[i] - b_s[i];
+            let vol = v_s[i];
+            let side = s_s[i];
+            let pass = match filter_kind {
+                1 => spread > filter_thresh,
+                2 => vol > filter_thresh,
+                3 => side == 1.0,
+                4 => side == 2.0,
+                _ => true,
+            };
+            if !pass {
+                continue;
+            }
+            matched += 1;
+            sum_spread += spread;
+            sum_vol += vol;
+            if vol > max_vol {
+                max_vol = vol;
+            }
+            let last = l_s[i];
+            if last < min_last {
+                min_last = last;
+            }
+            if last > max_last {
+                max_last = last;
+            }
+        }
+
+        out_s[0] = matched as f64;
+        out_s[1] = if matched > 0 { sum_spread / (matched as f64) } else { 0.0 };
+        out_s[2] = sum_vol;
+        out_s[3] = max_vol;
+        out_s[4] = if matched > 0 { min_last } else { 0.0 };
+        out_s[5] = if matched > 0 { max_last } else { 0.0 };
+    }
+    matched
+}
+

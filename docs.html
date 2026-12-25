@@ -694,10 +694,10 @@ u)$.
               <a href="hft.html?focus=wasm#ws-wasm" style="color:#38bdf8; font-size:0.72rem; text-decoration:none; font-weight:700;"><i class="fa-solid fa-bolt"></i> Live Module &rarr;</a>
             </div>
             <p style="font-size:0.8rem; color:#ccc; margin:0 0 8px 0; line-height:1.5;">
-              <strong>Layman:</strong> A complete miniature stock exchange running directly inside your browser. It uses low-level compiled C++ code (WebAssembly) to match trades in 1.8 microseconds, matching up to 200,000 orders every second with zero browser lag.<br>
-              <strong>Quant:</strong> Zero-allocation intrusive doubly-linked list order book kernel with `std::map<double, Level>` price ladder, sub-microsecond limit order insertion, aggressive market order cross-sweeps, and benchmark telemetry.
+              <strong>Layman:</strong> A complete miniature stock exchange running directly inside your browser. It runs compiled C++20 (`matchingEngine.wasm`) and Rust (`rust_quant_core.wasm`) WebAssembly binaries inside the browser, with live measured throughput and latency benchmarks.<br>
+              <strong>Quant:</strong> Preallocated `alignas(32)` order pool (`Order[65536]`) with integer-cent price ladders (`PriceLevel[4096]`), intrusive FIFO queues, hash-indexed $O(1)$ cancel, and aggressive market sweeps compiled via `wasm32-freestanding`.
             </p>
-            <div style="font-size:0.8rem; color:#38bdf8;">$$\text{Complexity: } \mathcal{O}(1) \text{ Order Cancel}, \quad \mathcal{O}(\log P) \text{ Level Insert}, \quad \tau_{\text{match}} \le 1.8 \mu\text{s}$$</div>
+            <div style="font-size:0.8rem; color:#38bdf8;">$\text{Complexity: } \mathcal{O}(1) \text{ Hash Cancel}, \quad \mathcal{O}(P) \text{ Sorted Level Insert}, \quad \text{WASM Binary: } \texttt{matchingEngine.wasm}$</div>
           </div>
 
           <!-- WS 9: Basis & Funding Arbitrage -->

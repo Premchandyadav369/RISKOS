@@ -57,7 +57,7 @@ pub fn optimize_minimum_variance(cov_matrix: &[f64], n: usize, max_iterations: u
 
     let mut w = vec![1.0 / (n as f64); n];
     let mut grad = vec![0.0; n];
-    let mut step_size = 0.01;
+    let step_size = 0.01;
 
     for _ in 0..max_iterations {
         // Compute gradient: grad = Sigma * w

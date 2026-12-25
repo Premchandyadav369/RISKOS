@@ -323,15 +323,16 @@
       if (typeof document === 'undefined') return;
       const badges = document.querySelectorAll('.ws-stream-badge, #wsStreamBadge');
       badges.forEach(badge => {
+        badge.classList.remove('status-live', 'status-sync', 'status-reconnecting');
         if (mode === 'LIVE') {
-          badge.className = 'ws-stream-badge status-live';
-          badge.innerHTML = '<span class="pulse-dot-green"></span> 24/7 WS STREAM (LIVE 32ms)';
+          badge.classList.add('status-live');
+          badge.innerHTML = '<span class="pulse-dot-green"></span> <span>CRYPTO WS LIVE</span>';
         } else if (mode === 'SYNTHETIC') {
-          badge.className = 'ws-stream-badge status-sync';
-          badge.innerHTML = '<span class="pulse-dot-cyan"></span> SYNTHETIC STREAM (100ms)';
+          badge.classList.add('status-sync');
+          badge.innerHTML = '<span class="pulse-dot-cyan"></span> <span>SYNTHETIC SIM</span>';
         } else {
-          badge.className = 'ws-stream-badge status-reconnecting';
-          badge.innerHTML = '<span class="pulse-dot-amber"></span> WS RECONNECTING...';
+          badge.classList.add('status-reconnecting');
+          badge.innerHTML = '<span class="pulse-dot-amber"></span> <span>WS RECONNECTING</span>';
         }
       });
     }

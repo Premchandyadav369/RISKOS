@@ -1,7 +1,5 @@
-//! Vectorized Black-Scholes-Merton European Option Pricing & Greeks in Rust
+//! Vectorized Black-Scholes-Merton Option Pricing & Greeks in Rust
 //! High-precision normal cumulative distribution and analytical Greeks.
-
-use std::f64::consts::PI;
 
 const INV_SQRT_2PI: f64 = 0.398942280401432677939946059934;
 
