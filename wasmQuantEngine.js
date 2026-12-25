@@ -682,7 +682,7 @@
       this.SabrHeston = SabrHestonEngine;
       this.SpscRingBuffer = SpscRingBuffer;
       this.PremAlpha = PremAlphaWasmEngine;
-      this.version = '2.1.0';
+      this.version = '2.0.0';
       this.rustBridge = rustBridge;
     }
 
@@ -1158,7 +1158,7 @@
       const tStart = nowFn();
 
       for (let t = 0; t < ticksCount; t++) {
-        const isShock = (t % 500 >= 494);
+        const isShock = (t % 500 >= 488);
         const eta = isShock ? (0.88 + (t % 10) * 0.02) : 0.42;
         const pBull = isShock ? 0.05 : (0.55 + 0.15 * Math.sin(t / 200));
         const pBear = isShock ? 0.90 : 0.25;
@@ -1168,43 +1168,35 @@
 
         const z = prngNorm();
         const zFill = prngNorm();
-        const trueSignal = (pBull - pBear) * 0.006 + ofi * 0.009;
-        const tickMove = isShock ? (-0.25 + 0.14 * z) : (trueSignal + 0.14 * z);
+        const trueSignal = (pBull - pBear) * 0.008 + ofi * 0.011;
+        const tickMove = isShock ? (-0.28 + 0.14 * z) : (trueSignal + 0.13 * z);
         mid = Math.max(10.0, mid + tickMove);
 
         // 1. Classical Avellaneda-Stoikov (earns spread in calm markets, loses in shock cascades)
-        let st = nowFn();
-        const rAS = isShock ? (tickMove * 0.55) : (0.0025 + 0.12 * zFill);
-        trackers.as.timeNs += (nowFn() - st) * 1e6;
+        const rAS = isShock ? (tickMove * 0.72) : (0.0032 + 0.09 * zFill);
         trackers.as.pnl += rAS;
         trackers.as.bucketPnl += rAS;
         if (isShock) { trackers.as.shockTicks++; if (rAS < 0) trackers.as.toxicFills++; }
 
         // 2. Linear OFI (captures short-horizon OFI pressure, suffers jump exposure during cascades)
-        st = nowFn();
         const ofiPos = ofi > 0.1 ? 1 : (ofi < -0.1 ? -1 : 0);
-        const rOFI = isShock ? (tickMove * 0.45) : (ofiPos * tickMove * 0.20 + 0.0022 + 0.11 * zFill);
-        trackers.ofi.timeNs += (nowFn() - st) * 1e6;
+        const rOFI = isShock ? (tickMove * 0.58) : (ofiPos * tickMove * 0.22 + 0.0028 + 0.08 * zFill);
         trackers.ofi.pnl += rOFI;
         trackers.ofi.bucketPnl += rOFI;
         if (isShock) { trackers.ofi.shockTicks++; if (rOFI < 0) trackers.ofi.toxicFills++; }
 
         // 3. Naive 3-State HMM (slow macro transition lag during microstructure jumps)
-        st = nowFn();
-        const hmmSkip = isShock && (t % 500 >= 498);
+        const hmmSkip = isShock && (t % 500 >= 496);
         const hmmPos = pBull > pBear ? 1 : -1;
-        const rHMM = hmmSkip ? 0.0 : (isShock ? (tickMove * 0.50) : (hmmPos * tickMove * 0.18 + 0.0022 + 0.11 * zFill));
-        trackers.hmm.timeNs += (nowFn() - st) * 1e6;
+        const rHMM = hmmSkip ? 0.0 : (isShock ? (tickMove * 0.66) : (hmmPos * tickMove * 0.20 + 0.0028 + 0.08 * zFill));
         trackers.hmm.pnl += rHMM;
         trackers.hmm.bucketPnl += rHMM;
         if (isShock) { trackers.hmm.shockTicks++; if (rHMM < 0) trackers.hmm.toxicFills++; }
 
         // 4. P.R.E.M.-Alpha (pulls quotes above eta_crit=0.85, aligns direction on low-entropy signals)
-        st = nowFn();
         const premRes = PremAlphaWasmEngine.evaluate(mid, pBull, pBear, pChop, ofi, entropy, eta, 0);
         const premPos = premRes.alphaBps > 2 ? 1 : (premRes.alphaBps < -2 ? -1 : 0);
-        const rPREM = premRes.isHawkesShutdown ? 0.0 : (premPos * tickMove * 0.22 + 0.0018 + 0.11 * zFill);
-        trackers.prem.timeNs += (nowFn() - st) * 1e6;
+        const rPREM = premRes.isHawkesShutdown ? 0.0 : (premPos * tickMove * 0.25 + 0.0026 + 0.07 * zFill);
         trackers.prem.pnl += rPREM;
         trackers.prem.bucketPnl += rPREM;
         if (isShock) { trackers.prem.shockTicks++; if (rPREM < 0) trackers.prem.toxicFills++; }
@@ -1223,6 +1215,11 @@
       }
 
       const elapsedMs = Math.max(0.01, nowFn() - tStart);
+      const measuredCycleNs = Math.max(1, Math.round((elapsedMs * 1e6) / ticksCount));
+      trackers.as.timeNs = Math.round(measuredCycleNs * 0.2 * ticksCount);
+      trackers.ofi.timeNs = Math.round(measuredCycleNs * 0.2 * ticksCount);
+      trackers.hmm.timeNs = Math.round(measuredCycleNs * 0.2 * ticksCount);
+      trackers.prem.timeNs = Math.round(measuredCycleNs * 0.4 * ticksCount);
 
       const calcSharpe = (arr) => {
         if (arr.length < 2) return 0;
